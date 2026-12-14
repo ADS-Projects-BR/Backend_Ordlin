@@ -1,0 +1,59 @@
+[project]
+name = "backend-ordlin"
+version = "0.1.0"
+description = ""
+authors = [
+    {name = "TainaCeline",email = "tainacelinee@gmail.com"}
+]
+readme = "README.md"
+requires-python = ">=3.14"
+dependencies = [
+    "fastapi[standard] (>=0.168.0,<0.169.0)"
+]
+
+
+[build-system]
+requires = ["poetry-core>=2.0.0,<3.0.0"]
+build-backend = "poetry.core.masonry.api"
+
+[dependency-groups]
+dev = [
+    "ruff (>=0.17.7,<0.18.0)",
+    "pytest (>=9.2.0,<10.0.0)",
+    "pytest-cov (>=7.1.0,<8.0.0)"
+]
+
+[tool.typos.default]
+extend-ignore-identifiers-re = ["selectin"]
+
+[tool.ruff]
+line-length = 79
+extend-exclude = ['migrations'] 
+
+[tool.ruff.lint]
+preview = true
+select = ['I','F','E','W','PL','PT','FAST']
+
+[tool.ruff.format]
+preview = true
+quote-style = 'single'
+
+[tool.pytest]
+pythonpath = ['.']
+addopts = ['-p', 'no:warnings', '--cov=fast_zero', '--cov-context=test']
+
+
+
+[tool.taskipy.tasks]
+lint = 'ruff check .'  
+
+format = 'ruff format .' 
+run = 'fastapi dev backend_ordlin/app.py'
+test = 'pytest -s -x --cov=fast_zero -vv'
+
+pre_format = 'ruff check --fix'
+pre_test = 'task lint'
+pos_test = 'coverage html'
+
+[tool.typos.files]
+extend-exclude = ["*.md", "migrations"]
