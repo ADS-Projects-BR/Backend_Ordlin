@@ -1,0 +1,27 @@
+[1mdiff --git a/pyproject.toml b/pyproject.toml[m
+[1mindex 846487d..d220ab1 100644[m
+[1m--- a/pyproject.toml[m
+[1m+++ b/pyproject.toml[m
+[36m@@ -6,9 +6,10 @@[m [mauthors = [[m
+     {name = "TainaCeline",email = "tainacelinee@gmail.com"}[m
+ ][m
+ readme = "README.md"[m
+[31m-requires-python = ">=3.14"[m
+[32m+[m[32mrequires-python = ">=3.14,<4.0"[m
+ dependencies = [[m
+[31m-    "fastapi[standard] (>=0.168.0,<0.169.0)"[m
+[32m+[m[32m    "fastapi[standard] (>=0.168.0,<0.169.0)",[m
+[32m+[m[32m    "sqlalchemy (>=2.1.10,<3.0.0)"[m
+ ][m
+ [m
+ [m
+[36m@@ -20,7 +21,8 @@[m [mbuild-backend = "poetry.core.masonry.api"[m
+ dev = [[m
+     "ruff (>=0.17.7,<0.18.0)",[m
+     "pytest (>=9.2.0,<10.0.0)",[m
+[31m-    "pytest-cov (>=7.1.0,<8.0.0)"[m
+[32m+[m[32m    "pytest-cov (>=7.1.0,<8.0.0)",[m
+[32m+[m[32m    "taskipy (>=1.14.1,<2.0.0)"[m
+ ][m
+ [m
+ [tool.typos.default][m
