@@ -9,7 +9,8 @@ readme = "README.md"
 requires-python = ">=3.14,<4.0"
 dependencies = [
     "fastapi[standard] (>=0.168.0,<0.169.0)",
-    "sqlalchemy (>=2.1.10,<3.0.0)"
+    "sqlalchemy (>=2.1.10,<3.0.0)",
+    "psycopg[binary] (>=3.3.10,<4.0.0)"
 ]
 
 
@@ -23,6 +24,7 @@ dev = [
     "pytest (>=9.2.0,<10.0.0)",
     "pytest-cov (>=7.1.0,<8.0.0)",
     "taskipy (>=1.14.1,<2.0.0)"
+    "testcontainers (>=4.15.0,<5.0.0)"
 ]
 
 [tool.typos.default]
