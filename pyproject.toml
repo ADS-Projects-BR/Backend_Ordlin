@@ -8,7 +8,8 @@ authors = [
 readme = "README.md"
 requires-python = ">=3.14"
 dependencies = [
-    "fastapi[standard] (>=0.168.0,<0.169.0)"
+    "fastapi[standard] (>=0.168.0,<0.169.0)",
+    "sqlalchemy (>=2.1.10,<3.0.0)"
 ]
 
 
