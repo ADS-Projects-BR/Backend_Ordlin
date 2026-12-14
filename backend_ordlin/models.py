@@ -1,10 +1,12 @@
 import uuid
+from enum import Enum
 
 from sqlalchemy import (
     Boolean,
     CheckConstraint,
     Column,
     DateTime,
+    Enum as EnumSQL,
     ForeignKey,
     Integer,
     SmallInteger,
@@ -15,12 +17,174 @@ from sqlalchemy import (
     func,
 )
 from sqlalchemy.dialects.postgresql import UUID
+from sqlalchemy.orm import declarative_base, relationship
 
-from backend_ordlin.database import Base
+
+Base = declarative_base()
+
+
+# ==========================================
+# ENUMS
+# ==========================================
+
+
+class StatusBiblioteca(str, Enum):
+    lendo = 'lendo'
+    quero_ler = 'quero_ler'
+    lido = 'lido'
+    abandonado = 'abandonado'
+
+
+# ==========================================
+# USUARIOS
+# ==========================================
+
+
+class Usuario(Base):
+    __tablename__ = 'usuarios'
+
+    id = Column(UUID(as_uuid=True), primary_key=True, default=uuid.uuid4)
+    nome_usuario = Column(String(40), unique=True, nullable=False)
+    email = Column(String(255), unique=True, nullable=False)
+    senha_hash = Column(String(255), nullable=False)
+    biografia = Column(Text, nullable=True)
+    nome_exibicao = Column(String(80), nullable=True)
+    foto_perfil = Column(String(255), nullable=True)
+
+    criado_em = Column(DateTime(timezone=True), server_default=func.now())
+    atualizado_em = Column(
+        DateTime(timezone=True),
+        server_default=func.now(),
+        onupdate=func.now(),
+    )
+
+    redefinicoes_senha = relationship(
+        'RedefinicaoSenha', back_populates='usuario'
+    )
+    biblioteca = relationship('BibliotecaUsuario', back_populates='usuario')
+    favoritos = relationship('ObraFavorita', back_populates='usuario')
+    destaques = relationship('ObraDestaque', back_populates='usuario')
+    avaliacoes = relationship('Avaliacoes', back_populates='usuario')
+    listas = relationship('Listas', back_populates='usuario')
+
+
+class RedefinicaoSenha(Base):
+    __tablename__ = 'redefinicoes_senha'
+
+    id = Column(UUID(as_uuid=True), primary_key=True, default=uuid.uuid4)
+    usuario_id = Column(
+        UUID(as_uuid=True), ForeignKey('usuarios.id'), nullable=False
+    )
+    token_hash = Column(String(255), nullable=False, unique=True)
+    expira_em = Column(DateTime(timezone=True), nullable=False)
+    criado_em = Column(DateTime(timezone=True), server_default=func.now())
+
+    usuario = relationship('Usuario', back_populates='redefinicoes_senha')
+
+
+# ==========================================
+# BIBLIOTECA DO USUARIO
+# ==========================================
+
+
+class BibliotecaUsuario(Base):
+    __tablename__ = 'bibliotecas_usuarios'
+
+    __table_args__ = (
+        UniqueConstraint(
+            'usuario_id', 'obra_id', name='uq_usuario_obra_biblioteca'
+        ),
+    )
+
+    id = Column(UUID(as_uuid=True), primary_key=True, default=uuid.uuid4)
+    usuario_id = Column(
+        UUID(as_uuid=True), ForeignKey('usuarios.id'), nullable=False
+    )
+    obra_id = Column(
+        UUID(as_uuid=True), ForeignKey('obras.id'), nullable=False
+    )
+    status = Column(
+        EnumSQL(StatusBiblioteca, name='status_biblioteca'),
+        nullable=False,
+    )
+    adicionado_em = Column(DateTime(timezone=True), server_default=func.now())
+    atualizado_em = Column(
+        DateTime(timezone=True),
+        server_default=func.now(),
+        onupdate=func.now(),
+    )
+
+    usuario = relationship('Usuario', back_populates='biblioteca')
+    obra = relationship('Obras', back_populates='usuarios_biblioteca')
+
+
+# ==========================================
+# FAVORITOS
+# ==========================================
+
+
+class ObraFavorita(Base):
+    __tablename__ = 'obras_favoritas'
+
+    __table_args__ = (
+        UniqueConstraint(
+            'usuario_id', 'obra_id', name='uq_usuario_obra_favorita'
+        ),
+    )
+
+    id = Column(UUID(as_uuid=True), primary_key=True, default=uuid.uuid4)
+    usuario_id = Column(
+        UUID(as_uuid=True), ForeignKey('usuarios.id'), nullable=False
+    )
+    obra_id = Column(
+        UUID(as_uuid=True), ForeignKey('obras.id'), nullable=False
+    )
+    criado_em = Column(DateTime(timezone=True), server_default=func.now())
+
+    usuario = relationship('Usuario', back_populates='favoritos')
+    obra = relationship('Obras', back_populates='favoritada_por')
+
+
+# ==========================================
+# OBRAS EM DESTAQUE
+# ==========================================
+
+
+class ObraDestaque(Base):
+    __tablename__ = 'obras_destaque'
+
+    __table_args__ = (
+        UniqueConstraint(
+            'usuario_id', 'posicao', name='uq_usuario_posicao_destaque'
+        ),
+        UniqueConstraint(
+            'usuario_id', 'obra_id', name='uq_usuario_obra_destaque'
+        ),
+        CheckConstraint('posicao >= 1', name='ck_destaque_posicao'),
+    )
+
+    id = Column(UUID(as_uuid=True), primary_key=True, default=uuid.uuid4)
+    usuario_id = Column(
+        UUID(as_uuid=True), ForeignKey('usuarios.id'), nullable=False
+    )
+    obra_id = Column(
+        UUID(as_uuid=True), ForeignKey('obras.id'), nullable=False
+    )
+    posicao = Column(Integer, nullable=False)
+    criado_em = Column(DateTime(timezone=True), server_default=func.now())
+
+    usuario = relationship('Usuario', back_populates='destaques')
+    obra = relationship('Obras', back_populates='destacada_por')
+
+
+# ==========================================
+# OBRAS
+# ==========================================
 
 
 class Obras(Base):
     __tablename__ = 'obras'
+
     __table_args__ = (
         CheckConstraint(
             "tipo IN ('manga', 'manhwa', 'manhua', 'livro')",
@@ -43,6 +207,7 @@ class Obras(Base):
     total_unidades = Column(Integer, nullable=True)
     tipo_unidade = Column(String(20), nullable=True)
     url_capa = Column(Text, nullable=True)
+
     criado_em = Column(
         DateTime(timezone=True),
         nullable=False,
@@ -54,6 +219,19 @@ class Obras(Base):
         server_default=func.now(),
         onupdate=func.now(),
     )
+
+    usuarios_biblioteca = relationship(
+        'BibliotecaUsuario', back_populates='obra'
+    )
+    favoritada_por = relationship('ObraFavorita', back_populates='obra')
+    destacada_por = relationship('ObraDestaque', back_populates='obra')
+    avaliacoes = relationship('Avaliacoes', back_populates='obra')
+    itens_listas = relationship('ItensLista', back_populates='obra')
+
+
+# ==========================================
+# GENEROS
+# ==========================================
 
 
 class Generos(Base):
@@ -71,7 +249,7 @@ class ObrasGeneros(Base):
         UUID(as_uuid=True),
         ForeignKey('obras.id', ondelete='CASCADE'),
         primary_key=True,
-        )
+    )
     generos_id = Column(
         UUID(as_uuid=True),
         ForeignKey('generos.id', ondelete='CASCADE'),
@@ -79,28 +257,42 @@ class ObrasGeneros(Base):
     )
 
 
+# ==========================================
+# AVALIACOES
+# ==========================================
+
+
 class Avaliacoes(Base):
     __tablename__ = 'avaliacoes'
+
     __table_args__ = (
-        CheckConstraint('nota BETWEEN 1 AND 5', name='ck_avaliacoes_nota')
+        CheckConstraint(
+            'nota BETWEEN 1 AND 5',
+            name='ck_avaliacoes_nota',
+        ),
+        UniqueConstraint(
+            'usuario_id',
+            'obra_id',
+            name='uq_usuario_obra_avaliacao',
+        ),
     )
 
-    id = Column(
-        UUID(as_uuid=True), primary_key=True, default=uuid.uuid4, unique=True
-    )
-    usuarios_id = Column(
+    id = Column(UUID(as_uuid=True), primary_key=True, default=uuid.uuid4)
+
+    usuario_id = Column(
         UUID(as_uuid=True),
-        ForeignKey('', ondelete='CASCADE'),
+        ForeignKey('usuarios.id', ondelete='CASCADE'),
         nullable=False,
-        )
-    obras_id = Column(
-            UUID(as_uuid=True),
-            ForeignKey('obras.id', ondelete='CASCADE'),
-            primary_key=True,
-            unique=True,
-            )
-    notas = Column(SmallInteger, nullable=False)
+    )
+    obra_id = Column(
+        UUID(as_uuid=True),
+        ForeignKey('obras.id', ondelete='CASCADE'),
+        nullable=False,
+    )
+
+    nota = Column(SmallInteger, nullable=False)
     comentario = Column(String(500), nullable=True)
+
     criado_em = Column(
         DateTime(timezone=True),
         nullable=False,
@@ -112,25 +304,38 @@ class Avaliacoes(Base):
         server_default=func.now(),
         onupdate=func.now(),
     )
+
+    usuario = relationship('Usuario', back_populates='avaliacoes')
+    obra = relationship('Obras', back_populates='avaliacoes')
+
+
+# ==========================================
+# LISTAS PERSONALIZADAS
+# ==========================================
 
 
 class Listas(Base):
     __tablename__ = 'listas'
 
-    id = Column(
-        UUID(as_uuid=True), primary_key=True, default=uuid.uuid4, unique=True
-    )
-    usuarios_id = Column(
+    id = Column(UUID(as_uuid=True), primary_key=True, default=uuid.uuid4)
+
+    usuario_id = Column(
         UUID(as_uuid=True),
-        ForeignKey('', ondelete='CASCADE'),
+        ForeignKey('usuarios.id', ondelete='CASCADE'),
         nullable=False,
     )
+
     nome = Column(String(60), nullable=False)
     descricao = Column(String(300), nullable=True)
     url_capa = Column(Text, nullable=True)
+
     publica = Column(
-        Boolean, nullable=False, default=False, server_default=false()
+        Boolean,
+        nullable=False,
+        default=False,
+        server_default=false(),
     )
+
     criado_em = Column(
         DateTime(timezone=True),
         nullable=False,
@@ -143,30 +348,48 @@ class Listas(Base):
         onupdate=func.now(),
     )
 
+    usuario = relationship('Usuario', back_populates='listas')
+    itens = relationship(
+        'ItensLista',
+        back_populates='lista',
+        cascade='all, delete-orphan',
+        passive_deletes=True,
+    )
+
+
+# ==========================================
+# ITENS DAS LISTAS
+# ==========================================
+
 
 class ItensLista(Base):
     __tablename__ = 'itens_lista'
+
     __table_args__ = (
         UniqueConstraint('lista_id', 'obra_id', name='uq_itens_lista_obra'),
         CheckConstraint('posicao >= 1', name='ck_itens_lista_posicao'),
     )
 
     id = Column(UUID(as_uuid=True), primary_key=True, default=uuid.uuid4)
-    listas_id = Column(
+
+    lista_id = Column(
         UUID(as_uuid=True),
         ForeignKey('listas.id', ondelete='CASCADE'),
-        nullable=False
-        )
-    obras_id = Column(
-         UUID(as_uuid=True),
-        ForeignKey('obras.id', ondelete='CASCADE'),
-        nullable=False
+        nullable=False,
     )
+    obra_id = Column(
+        UUID(as_uuid=True),
+        ForeignKey('obras.id', ondelete='CASCADE'),
+        nullable=False,
+    )
+
     posicao = Column(Integer, nullable=False)
+
     adicionado_em = Column(
         DateTime(timezone=True),
         nullable=False,
         server_default=func.now(),
     )
 
-
+    lista = relationship('Listas', back_populates='itens')
+    obra = relationship('Obras', back_populates='itens_listas')
