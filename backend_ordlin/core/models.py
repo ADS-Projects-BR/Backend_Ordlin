@@ -6,7 +6,6 @@ from sqlalchemy import (
     CheckConstraint,
     Column,
     DateTime,
-    Enum as EnumSQL,
     ForeignKey,
     Integer,
     SmallInteger,
@@ -16,9 +15,9 @@ from sqlalchemy import (
     false,
     func,
 )
+from sqlalchemy import Enum as EnumSQL
 from sqlalchemy.dialects.postgresql import UUID
 from sqlalchemy.orm import declarative_base, relationship
-
 
 Base = declarative_base()
 
@@ -47,7 +46,7 @@ class Usuario(Base):
     nome_usuario = Column(String(40), unique=True, nullable=False)
     email = Column(String(255), unique=True, nullable=False)
     senha_hash = Column(String(255), nullable=False)
-    biografia = Column(Text, nullable=True)
+    bio = Column(Text, nullable=True)
     nome_exibicao = Column(String(80), nullable=True)
     foto_perfil = Column(String(255), nullable=True)
 
