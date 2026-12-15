@@ -101,7 +101,7 @@ class BibliotecaUsuario(Base):
         UUID(as_uuid=True), ForeignKey('usuarios.id'), nullable=False
     )
     obra_id = Column(
-        UUID(as_uuid=True), ForeignKey('obras.id'), nullable=False
+        UUID(as_uuid=True), ForeignKey('obra.id'), nullable=False
     )
     status = Column(
         EnumSQL(StatusBiblioteca, name='status_biblioteca'),
@@ -115,7 +115,7 @@ class BibliotecaUsuario(Base):
     )
 
     usuario = relationship('Usuario', back_populates='biblioteca')
-    obra = relationship('Obras', back_populates='usuarios_biblioteca')
+    obra = relationship('Obra', back_populates='usuarios_biblioteca')
 
 
 # ==========================================
@@ -137,12 +137,12 @@ class ObraFavorita(Base):
         UUID(as_uuid=True), ForeignKey('usuarios.id'), nullable=False
     )
     obra_id = Column(
-        UUID(as_uuid=True), ForeignKey('obras.id'), nullable=False
+        UUID(as_uuid=True), ForeignKey('obra.id'), nullable=False
     )
     criado_em = Column(DateTime(timezone=True), server_default=func.now())
 
     usuario = relationship('Usuario', back_populates='favoritos')
-    obra = relationship('Obras', back_populates='favoritada_por')
+    obra = relationship('Obra', back_populates='favoritada_por')
 
 
 # ==========================================
@@ -168,13 +168,13 @@ class ObraDestaque(Base):
         UUID(as_uuid=True), ForeignKey('usuarios.id'), nullable=False
     )
     obra_id = Column(
-        UUID(as_uuid=True), ForeignKey('obras.id'), nullable=False
+        UUID(as_uuid=True), ForeignKey('obra.id'), nullable=False
     )
     posicao = Column(Integer, nullable=False)
     criado_em = Column(DateTime(timezone=True), server_default=func.now())
 
     usuario = relationship('Usuario', back_populates='destaques')
-    obra = relationship('Obras', back_populates='destacada_por')
+    obra = relationship('Obra', back_populates='destacada_por')
 
 
 # ==========================================
@@ -182,17 +182,17 @@ class ObraDestaque(Base):
 # ==========================================
 
 
-class Obras(Base):
-    __tablename__ = 'obras'
+class Obra(Base):
+    __tablename__ = 'obra'
 
     __table_args__ = (
         CheckConstraint(
             "tipo IN ('manga', 'manhwa', 'manhua', 'livro')",
-            name='ck_obras_tipo',
+            name='ck_obra_tipo',
         ),
         CheckConstraint(
             "status_publicacao IN ('Em andamento', 'Completo', 'Em hiato')",
-            name='ck_obras_status_publicacao',
+            name='ck_obra_status_publicacao',
         ),
     )
 
@@ -245,9 +245,9 @@ class Generos(Base):
 class ObrasGeneros(Base):
     __tablename__ = 'obras_generos'
 
-    obras_id = Column(
+    obra_id = Column(
         UUID(as_uuid=True),
-        ForeignKey('obras.id', ondelete='CASCADE'),
+        ForeignKey('obra.id', ondelete='CASCADE'),
         primary_key=True,
     )
     generos_id = Column(
@@ -286,7 +286,7 @@ class Avaliacoes(Base):
     )
     obra_id = Column(
         UUID(as_uuid=True),
-        ForeignKey('obras.id', ondelete='CASCADE'),
+        ForeignKey('obra.id', ondelete='CASCADE'),
         nullable=False,
     )
 
@@ -306,7 +306,7 @@ class Avaliacoes(Base):
     )
 
     usuario = relationship('Usuario', back_populates='avaliacoes')
-    obra = relationship('Obras', back_populates='avaliacoes')
+    obra = relationship('Obra', back_populates='avaliacoes')
 
 
 # ==========================================
@@ -329,7 +329,7 @@ class Listas(Base):
     descricao = Column(String(300), nullable=True)
     url_capa = Column(Text, nullable=True)
 
-    publica = Column(
+    visibilidade = Column(
         Boolean,
         nullable=False,
         default=False,
@@ -379,7 +379,7 @@ class ItensLista(Base):
     )
     obra_id = Column(
         UUID(as_uuid=True),
-        ForeignKey('obras.id', ondelete='CASCADE'),
+        ForeignKey('obra.id', ondelete='CASCADE'),
         nullable=False,
     )
 
@@ -392,4 +392,4 @@ class ItensLista(Base):
     )
 
     lista = relationship('Listas', back_populates='itens')
-    obra = relationship('Obras', back_populates='itens_listas')
+    obra = relationship('Obra', back_populates='itens_listas')
