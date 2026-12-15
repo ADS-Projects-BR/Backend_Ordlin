@@ -1,6 +1,6 @@
 from sqlalchemy.ext.asyncio import AsyncSession, create_async_engine
 
-from backend_ordlin.settings import Settings
+from backend_ordlin.core.settings import Settings
 
 engine = create_async_engine(Settings().DATABASE_URL)
 
