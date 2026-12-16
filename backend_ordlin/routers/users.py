@@ -57,16 +57,19 @@ async def create_user(user:UserCadastro, session:Session):
 
 
 @app.get('/users/', response_model=UserList)
-async def red_users(
+async def list_users(
     session : Session,
     filter_users : Annotated[FilterPage,Query()]
     
     ):
-    user = await session.scalars(select(Usuario).limit(filter_users.limit).offset(filter_users.offset))
-    return {'Usuários' : user}
+    try:
+        user = await session.scalars(select(Usuario).limit(filter_users.limit).offset(filter_users.offset))
+        return {'Usuários' : user}
+    except Exception as erro:
+      return f'Ocorreu um erro {erro}'
 
 
-@app.put('/users/{user_id}', response_model=UserPublic)
+@app.put('/update/{user_id}', response_model=UserPublic)
 async def update_user(user_id : int, user : UserUpdate, session : Session):
     db_user = await session.scalar(select(Usuario).where(Usuario.id == user_id)
     )
@@ -86,3 +89,19 @@ async def update_user(user_id : int, user : UserUpdate, session : Session):
     await  session.commit()
     await session.refresh(db_user)
     return db_user
+
+@app.delete('/delete/{user_id}', response_model=UserPublic)
+async def delete_user(user_id: int, user : UserPublic , session: Session):
+    db_user = await session.scalar(
+        Select(Usuario).where(
+            Usuario.id == user.id)
+    )
+    if not db_user:
+        raise HTTPException(
+            status_code=HTTPStatus.NOT_FOUND,
+            detail=' Usuário não encontrado'
+        )
+    session.delete(db_user)
+    await session.commit()
+    await session.refresh(db_user)
+    return {'Mensagem' : 'Usuário deletado'}
