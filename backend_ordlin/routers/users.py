@@ -12,48 +12,44 @@ from backend_ordlin.schemas.userSchema import (
     UserUpdate,
     UserLogin,
     UserCadastro,
-    UserList
+    UserList,
 )
 
-app = APIRouter(prefix='api/v1/users', tags=['Users']) 
+app = APIRouter(prefix='api/v1/users', tags=['Users'])
 Session = Annotated[AsyncSession, Depends(get_session)]
 
 
-@app.post('/create_use/', status_code=201, response_model=UserPublic)
-async def create_user(user:UserCadastro, session:Session):
-   
-   try:
-       
+@app.post('/create_users/', status_code=201, response_model=UserPublic)
+async def create_user(user: UserCadastro, session: Session):
+
+    try:
         db_user = await session.scalar(
             Select(Usuario).where(
-                Usuario.nome_usuario== user.nome_usuario | (Usuario.emaill == user.email)
+                Usuario.nome_usuario
+                == user.nome_usuario | (Usuario.emaill == user.email)
             )
-        
         )
-        
+
         if db_user:
             if db_user.nome_usuario == user.nome_usuario:
                 raise HTTPException(
                     status_code=HTTPStatus.BAD_REQUEST,
-                    detail='O nome de Usuário já existe.'
+                    detail='O nome de Usuário já existe.',
                 )
         elif db_user.email == user.email:
             raise HTTPException(
-                status_code=HTTPStatus.BAD_REQUEST,
-                detail='Email já existe'
+                status_code=HTTPStatus.BAD_REQUEST, detail='Email já existe'
             )
         db_user = Usuario(
-            nome_usuario = user.nome_usuario,
-            email = user.email,
-            senha = user.senha
+            nome_usuario=user.nome_usuario, email=user.email, senha=user.senha
         )
         session.add(db_user)
         await session.commit()
         await session.refresh(db_user)
         return db_user
-        
-   except Exception as erro:
-      return f'Ocorreu um erro {erro}'
+
+    except Exception as erro:
+        return f'Ocorreu um erro {erro}'
 
 
 @app.get('/users/', response_model=UserList)
@@ -76,17 +72,15 @@ async def update_user(user_id : int, user : UserUpdate, session : Session):
 
     if not db_user:
         raise HTTPException(
-            status_code= HTTPStatus.NOT_FOUND,
-            detail= ' Usuário não encontrado'
+            status_code=HTTPStatus.NOT_FOUND, detail=' Usuário não encontrado'
         )
     db_user.email = user.email
     db_user.nome_usuario = user.nome_usuario
     db_user.senha = user.senha
     db_user.bio = user.bio
 
-
     session.add(db_user)
-    await  session.commit()
+    await session.commit()
     await session.refresh(db_user)
     return db_user
 

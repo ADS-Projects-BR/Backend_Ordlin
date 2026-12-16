@@ -6,6 +6,7 @@ from sqlalchemy import (
     CheckConstraint,
     Column,
     DateTime,
+    Float,
     ForeignKey,
     Integer,
     SmallInteger,
@@ -99,9 +100,7 @@ class BibliotecaUsuario(Base):
     usuario_id = Column(
         UUID(as_uuid=True), ForeignKey('usuarios.id'), nullable=False
     )
-    obra_id = Column(
-        UUID(as_uuid=True), ForeignKey('obra.id'), nullable=False
-    )
+    obra_id = Column(UUID(as_uuid=True), ForeignKey('obra.id'), nullable=False)
     status = Column(
         EnumSQL(StatusBiblioteca, name='status_biblioteca'),
         nullable=False,
@@ -135,9 +134,7 @@ class ObraFavorita(Base):
     usuario_id = Column(
         UUID(as_uuid=True), ForeignKey('usuarios.id'), nullable=False
     )
-    obra_id = Column(
-        UUID(as_uuid=True), ForeignKey('obra.id'), nullable=False
-    )
+    obra_id = Column(UUID(as_uuid=True), ForeignKey('obra.id'), nullable=False)
     criado_em = Column(DateTime(timezone=True), server_default=func.now())
 
     usuario = relationship('Usuario', back_populates='favoritos')
@@ -166,9 +163,7 @@ class ObraDestaque(Base):
     usuario_id = Column(
         UUID(as_uuid=True), ForeignKey('usuarios.id'), nullable=False
     )
-    obra_id = Column(
-        UUID(as_uuid=True), ForeignKey('obra.id'), nullable=False
-    )
+    obra_id = Column(UUID(as_uuid=True), ForeignKey('obra.id'), nullable=False)
     posicao = Column(Integer, nullable=False)
     criado_em = Column(DateTime(timezone=True), server_default=func.now())
 
@@ -206,6 +201,18 @@ class Obra(Base):
     total_unidades = Column(Integer, nullable=True)
     tipo_unidade = Column(String(20), nullable=True)
     url_capa = Column(Text, nullable=True)
+    total_avaliacoes = Column(
+        Integer,
+        nullable=False,
+        server_default='0'
+    )
+    media_avaliacoes = Column(Float, nullable=True)
+    generos = Column(
+        String(60),
+        nullable=False,
+        default='',
+        server_default='',
+        )
 
     criado_em = Column(
         DateTime(timezone=True),
@@ -233,25 +240,25 @@ class Obra(Base):
 # ==========================================
 
 
-class Generos(Base):
-    __tablename__ = 'generos'
+class Genero(Base):
+    __tablename__ = 'genero'
 
     id = Column(UUID(as_uuid=True), primary_key=True, default=uuid.uuid4)
     nome = Column(String(60), nullable=False, unique=True)
     slug = Column(String(70), nullable=False, unique=True)
 
 
-class ObrasGeneros(Base):
-    __tablename__ = 'obras_generos'
+class ObrasGenero(Base):
+    __tablename__ = 'obras_genero'
 
     obra_id = Column(
         UUID(as_uuid=True),
         ForeignKey('obra.id', ondelete='CASCADE'),
         primary_key=True,
     )
-    generos_id = Column(
+    genero_id = Column(
         UUID(as_uuid=True),
-        ForeignKey('generos.id', ondelete='CASCADE'),
+        ForeignKey('genero.id', ondelete='CASCADE'),
         primary_key=True,
     )
 

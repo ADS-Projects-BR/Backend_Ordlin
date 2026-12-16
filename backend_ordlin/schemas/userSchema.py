@@ -1,8 +1,10 @@
+import uuid
+
 from pydantic import BaseModel, ConfigDict, EmailStr, Field
 
 
 class UserPublic(BaseModel):
-    id: int
+    id: uuid.UUID
     nome_usuario: str
     email: EmailStr
     model_config = ConfigDict(from_attributes=True)
@@ -17,6 +19,7 @@ class UserCadastro(BaseModel):
 class UserLogin(BaseModel):
     email: EmailStr
     senha: str
+
 
 class UserList(BaseModel):
     usuarios = list[UserPublic]

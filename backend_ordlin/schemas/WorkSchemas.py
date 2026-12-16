@@ -11,7 +11,9 @@ class WorkResponse(BaseModel):
     id: uuid.UUID
     titulo: str = Field(max_length=200)
     titulo_alternativo: str | None = Field(default=None, max_length=200)
-    tipo: Literal['manga', 'manhwa', 'manhua', 'livro']  # Literal restringe o campo aos valores exatos do CheckConstraint.
+    tipo: Literal[
+        'manga', 'manhwa', 'manhua', 'livro'
+    ]  # Literal restringe o campo aos valores exatos do CheckConstraint.
     sinopse: str | None = None
     autor: str = Field(max_length=150)
     artista: str | None = Field(default=None, max_length=150)
@@ -25,7 +27,7 @@ class WorkResponse(BaseModel):
 
 class WorkDetailResponse(WorkResponse):
     generos: str
-    avaliacoes: int
+    total_avaliacoes: int
     media_avaliacoes: float | None = None
 
 
@@ -108,4 +110,6 @@ class ReadingListItemResponse(BaseModel):
 
 
 class ReadingListDetailResponse(ReadingListResponse):
-    itens: list[ReadingListItemResponse] = []  # Coloca os itens da lista de forma aninhada.
+    itens: list[
+        ReadingListItemResponse
+    ] = []  # Coloca os itens da lista de forma aninhada.
