@@ -201,18 +201,14 @@ class Obra(Base):
     total_unidades = Column(Integer, nullable=True)
     tipo_unidade = Column(String(20), nullable=True)
     url_capa = Column(Text, nullable=True)
-    total_avaliacoes = Column(
-        Integer,
-        nullable=False,
-        server_default='0'
-    )
+    total_avaliacoes = Column(Integer, nullable=False, server_default='0')
     media_avaliacoes = Column(Float, nullable=True)
     generos = Column(
         String(60),
         nullable=False,
         default='',
         server_default='',
-        )
+    )
 
     criado_em = Column(
         DateTime(timezone=True),

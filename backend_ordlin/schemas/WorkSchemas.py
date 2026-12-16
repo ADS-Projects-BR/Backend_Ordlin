@@ -1,6 +1,6 @@
+import uuid
 from datetime import datetime
 from typing import Literal
-import uuid
 
 from pydantic import BaseModel, ConfigDict, Field
 
@@ -31,6 +31,10 @@ class WorkDetailResponse(WorkResponse):
     media_avaliacoes: float | None = None
 
 
+class WorkListResponse(BaseModel):
+    obras: list[WorkResponse]
+
+
 class GenreResponse(BaseModel):
     model_config = ConfigDict(from_attributes=True)
 
@@ -54,7 +58,7 @@ class ReviewResponse(BaseModel):
 
     id: uuid.UUID
     obra_id: uuid.UUID
-    autor: UserPublic  # Coloca o nome do teu schema aqui
+    nome_usuario: str
     nota: int = Field(ge=1, le=5)
     comentario: str | None = Field(default=None, max_length=500)
     criado_em: datetime
