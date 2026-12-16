@@ -2,34 +2,42 @@ from http import HTTPStatus
 from typing import Annotated
 
 from fastapi import APIRouter, Depends, HTTPException, Query
-from sqlalchemy import Select, select
+from sqlalchemy import Select
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from backend_ordlin.core.database import get_session
 from backend_ordlin.core.models import Usuario
 from backend_ordlin.schemas.userSchema import (
-    FilterPage,
-    UserCadastro,
-    UserList,
-    UserPublic,
-    UserUpdate,
+   FilterPage,
+   UserCadastro,
+   UserList,
+   UserPublic,
+   UserUpdate,
 )
 
 app = APIRouter(prefix='api/v1/users', tags=['Users'])
 Session = Annotated[AsyncSession, Depends(get_session)]
 
 
-@app.post('/create_users/', status_code=201, response_model=UserPublic)
+@app.post('/create_user/', status_code=201, response_model=UserPublic)
 async def create_user(user: UserCadastro, session: Session):
-    db_user = await session.scalar(
-        Select(Usuario).where(
-            Usuario.nome_usuario
-            == user.nome_usuario | (Usuario.emaill == user.email)
-        )
-    )
 
-    if db_user:
-        if db_user.nome_usuario == user.nome_usuario:
+   try:
+
+        db_user = await session.scalar(
+            Select(Usuario).where(
+                Usuario.nome_usuario == user.nome_usuario | (Usuario.emaill == user.email)
+            )
+
+        )
+
+        if db_user:
+            if db_user.nome_usuario == user.nome_usuario:
+                raise HTTPException(
+                    status_code=HTTPStatus.BAD_REQUEST,
+                    detail='O nome de Usuário já existe.'
+                )
+        elif db_user.email == user.email:
             raise HTTPException(
                 status_code=HTTPStatus.BAD_REQUEST,
                 detail='O nome de Usuário já existe.',
@@ -39,29 +47,30 @@ async def create_user(user: UserCadastro, session: Session):
                 status_code=HTTPStatus.BAD_REQUEST, detail='Email já existe'
             )
 
-    try:
         db_user = Usuario(
-            nome_usuario=user.nome_usuario, email=user.email, senha=user.senha
+            nome_usuario=user.nome_usuario,
+            email=user.email,
+            senha=user.senha
         )
         session.add(db_user)
         await session.commit()
         await session.refresh(db_user)
         return db_user
 
-    except Exception as erro:
-        return f'Ocorreu um erro {erro}'
+
+   except Exception as erro:
+      return f'Ocorreu um erro {erro}'
+
 
 
 @app.get('/users/', response_model=UserList)
 async def list_users(
-    session: Session, filter_users: Annotated[FilterPage, Query()]
-):
+    session: Session,
+    filter_users: Annotated[FilterPage, Query()]
+
+    ):
     try:
-        user = await session.scalars(
-            select(Usuario)
-            .limit(filter_users.limit)
-            .offset(filter_users.offset)
-        )
+        user = await session.scalars(select(Usuario).limit(filter_users.limit).offset(filter_users.offset))
         return {'Usuários': user}
     except Exception as erro:
         return f'Ocorreu um erro {erro}'
@@ -69,13 +78,13 @@ async def list_users(
 
 @app.put('/update/{user_id}', response_model=UserPublic)
 async def update_user(user_id: int, user: UserUpdate, session: Session):
-    db_user = await session.scalar(
-        select(Usuario).where(Usuario.id == user_id)
+    db_user = await session.scalar(select(Usuario).where(Usuario.id == user_id)
     )
 
     if not db_user:
         raise HTTPException(
-            status_code=HTTPStatus.NOT_FOUND, detail=' Usuário não encontrado'
+            status_code=HTTPStatus.NOT_FOUND,
+            detail=' Usuário não encontrado'
         )
     db_user.email = user.email
     db_user.nome_usuario = user.nome_usuario
