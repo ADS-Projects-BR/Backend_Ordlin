@@ -37,6 +37,11 @@ class WorkListResponse(BaseModel):
     obras: list[WorkResponse]
 
 
+class WorkLimit(BaseModel):
+    page: int = Field(default=1, ge=1)
+    limit: int = Field(default=12, ge=1, le=50)
+
+
 class GenreResponse(BaseModel):
     model_config = ConfigDict(from_attributes=True)
 

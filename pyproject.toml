@@ -51,7 +51,9 @@ quote-style = 'single'
 pythonpath = ['.']
 addopts = ['-p', 'no:warnings', '--cov=fast_zero', '--cov-context=test']
 
-
+[tool.ruff.lint.pylint]
+max-args = 7
+max-positional-args = 7
 
 [tool.poe]
 poetry_command = ""
