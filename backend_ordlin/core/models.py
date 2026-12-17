@@ -172,6 +172,22 @@ class ObraDestaque(Base):
 
 
 # ==========================================
+# GENEROS DAS OBRAS
+# ==========================================
+
+
+class GeneroObra(str, Enum):
+    romance = 'Romance'
+    acao = 'Ação'
+    fantasia = 'Fantasia'
+    drama = 'Drama'
+    misterio = 'Mistério'
+    aventura = 'Aventura'
+    terror = 'Terror'
+    ficcao_cientifica = 'Ficção científica'
+
+
+# ==========================================
 # OBRAS
 # ==========================================
 
@@ -203,13 +219,7 @@ class Obra(Base):
     url_capa = Column(Text, nullable=True)
     total_avaliacoes = Column(Integer, nullable=False, server_default='0')
     media_avaliacoes = Column(Float, nullable=True)
-    generos = Column(
-        String(60),
-        nullable=False,
-        default='',
-        server_default='',
-    )
-
+    generos = Column(EnumSQL(GeneroObra, name='genero_obra'), nullable=False)
     criado_em = Column(
         DateTime(timezone=True),
         nullable=False,
@@ -292,6 +302,7 @@ class Avaliacoes(Base):
         nullable=False,
     )
 
+    nome_usuario = Column(String(40), nullable=False)
     nota = Column(SmallInteger, nullable=False)
     comentario = Column(String(500), nullable=True)
 

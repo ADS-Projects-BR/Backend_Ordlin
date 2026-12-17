@@ -4,6 +4,8 @@ from typing import Literal
 
 from pydantic import BaseModel, ConfigDict, Field
 
+from backend_ordlin.core.models import GeneroObra
+
 
 class WorkResponse(BaseModel):
     model_config = ConfigDict(from_attributes=True)
@@ -26,7 +28,7 @@ class WorkResponse(BaseModel):
 
 
 class WorkDetailResponse(WorkResponse):
-    generos: str
+    generos: GeneroObra
     total_avaliacoes: int
     media_avaliacoes: float | None = None
 
@@ -63,6 +65,10 @@ class ReviewResponse(BaseModel):
     comentario: str | None = Field(default=None, max_length=500)
     criado_em: datetime
     atualizado_em: datetime
+
+
+class ListReviewResponse(BaseModel):
+    avaliacoes: list[ReviewResponse]
 
 
 class ReadingListCreate(BaseModel):
@@ -114,6 +120,5 @@ class ReadingListItemResponse(BaseModel):
 
 
 class ReadingListDetailResponse(ReadingListResponse):
-    itens: list[
-        ReadingListItemResponse
-    ] = []  # Coloca os itens da lista de forma aninhada.
+    # Coloca os itens da lista de forma aninhada.
+    itens: list[ReadingListItemResponse] = []
