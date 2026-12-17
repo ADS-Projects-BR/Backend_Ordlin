@@ -1,0 +1,30 @@
+
+services:
+  ordlin_database:
+    image: postgres:16
+    container_name: ordlin_database
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+    environment:
+      POSTGRES_USER: app_user
+      POSTGRES_DB: app_db
+      POSTGRES_PASSWORD: app_password
+    ports:
+      - "5437:5432"
+
+  ordlin_app:
+    image: ordlin_images
+    container_name: ordlin_app
+    entrypoint: ./entrypoint.sh
+    build: .
+    ports:
+      - "8000:8000"
+    depends_on:
+      - ordlin_database
+    environment:
+      DATABASE_URL: postgresql+asyncpg://app_user:app_password@ordlin_database:5432/app_db
+      SECRET_KEY: ${SECRET_KEY:-ordlin-development-secret}
+      ALGORITHM: ${ALGORITHM:-HS256}
+
+volumes:
+  pgdata:

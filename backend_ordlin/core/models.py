@@ -73,7 +73,9 @@ class RedefinicaoSenha(Base):
 
     id = Column(UUID(as_uuid=True), primary_key=True, default=uuid.uuid4)
     usuario_id = Column(
-        UUID(as_uuid=True), ForeignKey('usuarios.id'), nullable=False
+        UUID(as_uuid=True),
+        ForeignKey('usuarios.id', ondelete='CASCADE'),
+        nullable=False,
     )
     token_hash = Column(String(255), nullable=False, unique=True)
     expira_em = Column(DateTime(timezone=True), nullable=False)
@@ -98,9 +100,15 @@ class BibliotecaUsuario(Base):
 
     id = Column(UUID(as_uuid=True), primary_key=True, default=uuid.uuid4)
     usuario_id = Column(
-        UUID(as_uuid=True), ForeignKey('usuarios.id'), nullable=False
+        UUID(as_uuid=True),
+        ForeignKey('usuarios.id', ondelete='CASCADE'),
+        nullable=False,
     )
-    obra_id = Column(UUID(as_uuid=True), ForeignKey('obra.id'), nullable=False)
+    obra_id = Column(
+        UUID(as_uuid=True),
+        ForeignKey('obra.id', ondelete='CASCADE'),
+        nullable=False,
+    )
     status = Column(
         EnumSQL(StatusBiblioteca, name='status_biblioteca'),
         nullable=False,
@@ -132,9 +140,15 @@ class ObraFavorita(Base):
 
     id = Column(UUID(as_uuid=True), primary_key=True, default=uuid.uuid4)
     usuario_id = Column(
-        UUID(as_uuid=True), ForeignKey('usuarios.id'), nullable=False
+        UUID(as_uuid=True),
+        ForeignKey('usuarios.id', ondelete='CASCADE'),
+        nullable=False,
     )
-    obra_id = Column(UUID(as_uuid=True), ForeignKey('obra.id'), nullable=False)
+    obra_id = Column(
+        UUID(as_uuid=True),
+        ForeignKey('obra.id', ondelete='CASCADE'),
+        nullable=False,
+    )
     criado_em = Column(DateTime(timezone=True), server_default=func.now())
 
     usuario = relationship('Usuario', back_populates='favoritos')
@@ -161,9 +175,15 @@ class ObraDestaque(Base):
 
     id = Column(UUID(as_uuid=True), primary_key=True, default=uuid.uuid4)
     usuario_id = Column(
-        UUID(as_uuid=True), ForeignKey('usuarios.id'), nullable=False
+        UUID(as_uuid=True),
+        ForeignKey('usuarios.id', ondelete='CASCADE'),
+        nullable=False,
     )
-    obra_id = Column(UUID(as_uuid=True), ForeignKey('obra.id'), nullable=False)
+    obra_id = Column(
+        UUID(as_uuid=True),
+        ForeignKey('obra.id', ondelete='CASCADE'),
+        nullable=False,
+    )
     posicao = Column(Integer, nullable=False)
     criado_em = Column(DateTime(timezone=True), server_default=func.now())
 
