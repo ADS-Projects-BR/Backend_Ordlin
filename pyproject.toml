@@ -49,7 +49,7 @@ quote-style = 'single'
 
 [tool.pytest]
 pythonpath = ['.']
-addopts = ['-p', 'no:warnings', '--cov=fast_zero', '--cov-context=test']
+addopts = ['-p', 'no:warnings', '--cov=backend_ordlin', '--cov-context=test']
 
 [tool.ruff.lint.pylint]
 max-args = 7
@@ -61,8 +61,8 @@ poetry_command = ""
 [tool.poe.tasks]
 lint = 'ruff check .'
 format = 'ruff format .'
-serve = 'fastapi dev backend_ordlin/app.py'
-test = 'pytest -s -x --cov=fast_zero -vv'
+serve = 'fastapi dev backend_ordlin/core/app.py'
+test = 'pytest -s -x --cov=backend_ordlin -vv'
 
 pre_format = 'ruff check --fix'
 pre_test = 'lint'

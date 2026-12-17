@@ -22,15 +22,14 @@ class UserLogin(BaseModel):
 
 
 class UserList(BaseModel):
-    usuarios = list[UserPublic]
+    usuarios: list[UserPublic]
 
 
-class UserUpdate(UserCadastro):
-    """
-    Uma classe responsavel por criar objetos e atualizar seus valores.
-    O campo pode receber um valor str ou ser opcional
-    """
+class UserUpdate(BaseModel):
+    """Campos aceitos ao atualizar um usuario existente."""
 
+    email: EmailStr | None = None
+    senha: str | None = None
     nome_usuario: str | None = None
     nome_exibicao: str | None = None
     bio: str | None = None
@@ -38,4 +37,4 @@ class UserUpdate(UserCadastro):
 
 class FilterPage(BaseModel):
     limit: int = Field(ge=1, default=10)
-    offset: int = Field(ge=0, default=10)
+    offset: int = Field(ge=0, default=0)

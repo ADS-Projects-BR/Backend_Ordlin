@@ -24,20 +24,10 @@ CurrentUser = Annotated[Usuario, Depends(get_current_user)]
 
 
 @app.get('/', status_code=HTTPStatus.OK, response_model=WorkListResponse)
-async def list_works(
-    session: Session,
-    search: str | None = None,
-    tipo: Literal['manga', 'manhwa', 'manhua', 'livro'] | None = None,
-    genero: GeneroObra | None = None,
-    status: Literal[
-        'Em andamento', 'Completo', 'Em hiato'
-        ] | None = None,
-    # '= WorkLimit()' adiciona um padrão para quando a pagina não está na url
-    limit_works: Annotated[WorkLimit, Query()] = WorkLimit(),
-    ):
-    # Essa variável guarda a tabela o obras inteira e permite juntar os filtos
-    # sem isso seria necessário retornar o resultados dos filtro em todos os if
-    smts = select(Obra)
+async def list_works(session: Session):
+    # Convert the works result into a list.
+    obras = await session.scalars(select(Obra))
+    explorar_obras = obras.all()
 
     if search and search.strip():
         termo = f'%{search.strip()}%'
