@@ -2,21 +2,20 @@ import uuid
 from http import HTTPStatus
 from typing import Annotated, Literal
 
-from backend_ordlin.core.schemas import (
-    ListReviewResponse,
-    ReviewCreate,
-    ReviewResponse,
-    ReviewUpdate,
-    WorkDetailResponse,
-    WorkLimit,
-    WorkListResponse,
-)
 from fastapi import APIRouter, Depends, HTTPException, Query
 from sqlalchemy import select
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from backend_ordlin.core.database import get_current_user, get_session
 from backend_ordlin.core.models import Avaliacoes, GeneroObra, Obra, Usuario
+from backend_ordlin.schemas import (
+    ListReviewResponse,
+    ReviewCreate,
+    ReviewResponse,
+    WorkDetailResponse,
+    WorkLimit,
+    WorkListResponse,
+)
 
 app = APIRouter(prefix='/api/v1/works/', tags=['works'])
 Session = Annotated[AsyncSession, Depends(get_session)]
@@ -24,10 +23,17 @@ CurrentUser = Annotated[Usuario, Depends(get_current_user)]
 
 
 @app.get('/', status_code=HTTPStatus.OK, response_model=WorkListResponse)
-async def list_works(session: Session):
-    # Convert the works result into a list.
-    obras = await session.scalars(select(Obra))
-    explorar_obras = obras.all()
+async def list_works(
+    session: Session,
+    search: str | None = None,
+    tipo: Literal['manga', 'manhwa', 'manhua', 'livro']
+    | None = None,
+    genero: GeneroObra | None = None,
+    status: Literal['Em andamento', 'Completo', 'Em hiato']
+    | None = None,
+    limit_works: Annotated[WorkLimit, Query()] = WorkLimit
+):
+    smts = select(Obra)
 
     if search and search.strip():
         termo = f'%{search.strip()}%'
@@ -128,61 +134,3 @@ async def create_review(
     await session.refresh(nota_avaliacao)
 
     return nota_avaliacao
-
-
-@app.patch('/reviews/{review_id}', response_model=ReviewResponse)
-async def patch_review(
-    review_id: uuid.UUID,
-    session: Session,
-    usuario: CurrentUser,
-    review: ReviewUpdate,
-):
-    db_review = await session.scalar(
-        select(Avaliacoes).where(
-            Avaliacoes.usuario_id == usuario.id, Avaliacoes.id == review_id)
-    )
-
-    if not db_review:
-        raise HTTPException(
-            detail='Avaliação não encontrada',
-            status_code=HTTPStatus.NOT_FOUND,
-        )
-
-    # põe tudo que tem em 'review' em um dicionário
-    # e exclui o que não foi enviado
-    for k, v in review.model_dump(exclude_unset=True).items():
-        # altera o que tinha em 'review' e troca pelo 'db_review'
-        setattr(db_review, k, v)
-
-    session.add(db_review)
-    await session.commit()
-    await session.refresh(db_review)
-
-    return db_review
-
-
-@app.delete(
-    'review/{review_id}',
-    status_code=HTTPStatus.OK,
-    response_model=ReviewResponse
-)
-async def delete_review(
-    review_id: uuid.UUID,
-    session: Session,
-    usuario: CurrentUser
-):
-    review = session.scalar(
-        select(Avaliacoes).where(Avaliacoes.id == review_id)
-        )
-
-    if not review:
-        raise HTTPException(
-            detail='Avaliação não encontrada',
-            status_code=HTTPStatus.NOT_FOUND,
-        )
-
-    session.delete(review)
-    await session.commit()
-    await session.refresh(review)
-
-    return {'message': 'Avaliação deletada'}
