@@ -103,6 +103,10 @@ class ReadingListResponse(BaseModel):
     atualizado_em: datetime
 
 
+class ReadingListDetailResponse(BaseModel):
+    lists: list[ReadingListResponse]
+
+
 class ReadingListItemCreate(BaseModel):
     model_config = ConfigDict(from_attributes=True)
 
@@ -124,6 +128,6 @@ class ReadingListItemResponse(BaseModel):
     obra: WorkResponse
 
 
-class ReadingListDetailResponse(ReadingListResponse):
+class ReadingListItemDetailResponse(ReadingListResponse):
     # Coloca os itens da lista de forma aninhada.
     itens: list[ReadingListItemResponse] = []
