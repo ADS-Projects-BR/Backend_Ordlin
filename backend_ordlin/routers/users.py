@@ -8,13 +8,15 @@ from sqlalchemy.exc import IntegrityError
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from backend_ordlin.core.database import get_session
-from backend_ordlin.core.models import Usuario
+from backend_ordlin.core.models import Avaliacoes, Usuario
 from backend_ordlin.core.security import (
     get_current_user,
     get_password_hash,
 )
 from backend_ordlin.schemas.userSchema import (
     FilterPage,
+    ReadingListResponse
+    ReviewListResponse,
     UserCadastro,
     UserList,
     UserPublic,
@@ -120,3 +122,48 @@ async def delete_user(
     await session.commit()
 
     return {'Mensagem': 'Usuário deletado'}
+
+
+@app.get(
+    '/{nome_usuario}/reviews',
+    status_code=HTTPStatus.OK,
+    response_model=ReviewListResponse
+)
+async def list_user_reviews(session: Session, nome_usuario: str):
+    user = await session.scalar(
+        select(Usuario).where(Usuario.nome_usuario == nome_usuario)
+    )
+    if not user:
+        raise HTTPException(
+            detail='Usuário não encontrado',
+            status_code=HTTPStatus.NOT_FOUND,
+        )
+
+    user_reviews = await session.scalars(
+        select(Avaliacoes).where(Avaliacoes.usuario_id == Usuario.id)
+    )
+    all_user_reviews = user_reviews.all()
+
+    return ReviewListResponse(avaliacoes=all_user_reviews)
+
+
+@app.get(
+    '/{nome_usuario}/list',
+    status_code=HTTPStatus.OK,
+    response_model=ReadingListDetailResponse,
+)
+async def user_lists(session: Session, nome_usuario: str):
+    user = await session.scalar(
+        select(Usuario).where(Usuario.nome_usuario == nome_usuario)
+    )
+    if not user:
+        raise HTTPException(
+            detail='Usuário não encontrado',
+            status_code=HTTPStatus.NOT_FOUND,
+        )
+    lists_user = await session.scalars(
+        select(Listas).where(Listas.usuario_id == Usuario.id)
+    )
+    all_lists_user = lists_user.all()
+
+    return ReadingListDetailResponse(lists=all_lists_user)
