@@ -79,14 +79,14 @@ class ListReviewResponse(BaseModel):
 class ReadingListCreate(BaseModel):
     nome: str = Field(max_length=60)
     descricao: str | None = Field(default=None, max_length=300)
-    visibilidade: bool = Field(default=False)
+    publico: bool = Field(default=False)
     url_capa: str | None = None
 
 
 class ReadingListUpdate(BaseModel):
     nome: str | None = Field(default=None, max_length=60)
     descricao: str | None = Field(default=None, max_length=300)
-    visibilidade: bool | None = None
+    publico: bool | None = None
     url_capa: str | None = None
 
 
@@ -97,7 +97,7 @@ class ReadingListResponse(BaseModel):
     usuario_id: uuid.UUID
     nome: str
     descricao: str | None = Field(default=None, max_length=300)
-    visibilidade: bool
+    publico: bool
     url_capa: str | None = None
     criado_em: datetime
     atualizado_em: datetime
@@ -125,9 +125,9 @@ class ReadingListItemResponse(BaseModel):
     id: uuid.UUID
     posicao: int
     adicionado_em: datetime
-    obra: WorkResponse
+    obra: uuid.UUID
 
 
-class ReadingListItemDetailResponse(ReadingListResponse):
+class ReadingListItemDetailResponse(BaseModel):
     # Coloca os itens da lista de forma aninhada.
     itens: list[ReadingListItemResponse] = []

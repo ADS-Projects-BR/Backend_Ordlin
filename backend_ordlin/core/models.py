@@ -362,7 +362,7 @@ class Listas(Base):
     descricao = Column(String(300), nullable=True)
     url_capa = Column(Text, nullable=True)
 
-    visibilidade = Column(
+    publico = Column(
         Boolean,
         nullable=False,
         default=False,

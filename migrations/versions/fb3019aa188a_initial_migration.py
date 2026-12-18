@@ -97,7 +97,7 @@ def upgrade() -> None:
     sa.Column('nome', sa.String(length=60), nullable=False),
     sa.Column('descricao', sa.String(length=300), nullable=True),
     sa.Column('url_capa', sa.Text(), nullable=True),
-    sa.Column('visibilidade', sa.Boolean(), server_default=sa.text('false'), nullable=False),
+    sa.Column('publico', sa.Boolean(), server_default=sa.text('false'), nullable=False),
     sa.Column('criado_em', sa.DateTime(timezone=True), server_default=sa.text('now()'), nullable=False),
     sa.Column('atualizado_em', sa.DateTime(timezone=True), server_default=sa.text('now()'), nullable=False),
     sa.ForeignKeyConstraint(['usuario_id'], ['usuarios.id'], ondelete='CASCADE'),

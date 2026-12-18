@@ -15,8 +15,12 @@ Session = Annotated[AsyncSession, Depends(get_session)]
 CurrentUser = Annotated[Usuario, Depends(get_current_user)]
 
 
-@app.patch('/{review_id}', response_model=ReviewResponse)
-async def patch_review(
+@app.patch(
+    '/{review_id}',
+    status_code=HTTPStatus.OK,
+    response_model=ReviewResponse
+)
+async def update_review(
     review_id: uuid.UUID,
     session: Session,
     usuario: CurrentUser,
@@ -47,7 +51,7 @@ async def patch_review(
 
 
 @app.delete(
-    'review/{review_id}',
+    '/{review_id}',
     status_code=HTTPStatus.OK,
     response_model=ReviewResponse
 )

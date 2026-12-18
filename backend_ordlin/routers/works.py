@@ -6,9 +6,10 @@ from fastapi import APIRouter, Depends, HTTPException, Query
 from sqlalchemy import select
 from sqlalchemy.ext.asyncio import AsyncSession
 
-from backend_ordlin.core.database import get_current_user, get_session
+from backend_ordlin.core.database import get_session
 from backend_ordlin.core.models import Avaliacoes, GeneroObra, Obra, Usuario
-from backend_ordlin.schemas import (
+from backend_ordlin.core.security import get_current_user
+from backend_ordlin.schemas.WorkSchemas import (
     ListReviewResponse,
     ReviewCreate,
     ReviewResponse,
@@ -17,7 +18,7 @@ from backend_ordlin.schemas import (
     WorkListResponse,
 )
 
-app = APIRouter(prefix='/api/v1/works/', tags=['works'])
+app = APIRouter(prefix='/api/v1/works', tags=['works'])
 Session = Annotated[AsyncSession, Depends(get_session)]
 CurrentUser = Annotated[Usuario, Depends(get_current_user)]
 
