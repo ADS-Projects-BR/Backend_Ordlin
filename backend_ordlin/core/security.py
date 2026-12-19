@@ -11,7 +11,7 @@ from sqlalchemy import select
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from backend_ordlin.core.database import get_session
-from backend_ordlin.core.models import Usuario
+from backend_ordlin.core.models import User
 from backend_ordlin.core.settings import Settings
 
 pwd_context = PasswordHash.recommended()
@@ -68,7 +68,7 @@ async def get_current_user(
     except DecodeError:
         raise credentials_exception
 
-    user = await session.scalar(select(Usuario).where(Usuario.email == email))
+    user = await session.scalar(select(User).where(User.email == email))
     if not user:
         raise credentials_exception
     return user

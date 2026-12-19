@@ -44,4 +44,4 @@ async def test_delete_user(client, user, token):
         headers={'Authorization': f'Bearer {token}'},
     )
     assert response.status_code == HTTPStatus.OK
-    assert response.json() == {'Mensagem': 'Usuário deletado'}
+    assert response.json() == {'message': 'Usuário deletado'}

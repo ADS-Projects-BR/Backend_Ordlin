@@ -7,7 +7,7 @@ from sqlalchemy import select
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from backend_ordlin.core.database import get_session
-from backend_ordlin.core.models import Avaliacoes, GeneroObra, Obra, Usuario
+from backend_ordlin.core.models import Review, WorkGenre, Work, User
 from backend_ordlin.core.security import get_current_user
 from backend_ordlin.schemas.WorkSchemas import (
     ListReviewResponse,
@@ -20,118 +20,118 @@ from backend_ordlin.schemas.WorkSchemas import (
 
 app = APIRouter(prefix='/api/v1/works', tags=['works'])
 Session = Annotated[AsyncSession, Depends(get_session)]
-CurrentUser = Annotated[Usuario, Depends(get_current_user)]
+CurrentUser = Annotated[User, Depends(get_current_user)]
 
 
 @app.get('/', status_code=HTTPStatus.OK, response_model=WorkListResponse)
 async def list_works(
     session: Session,
     search: str | None = None,
-    tipo: Literal['manga', 'manhwa', 'manhua', 'livro']
+    work_type: Literal['manga', 'manhwa', 'manhua', 'book']
     | None = None,
-    genero: GeneroObra | None = None,
-    status: Literal['Em andamento', 'Completo', 'Em hiato']
+    genre: WorkGenre | None = None,
+    status: Literal['In progress', 'Completed', 'On hiatus']
     | None = None,
-    limit_works: Annotated[WorkLimit, Query()] = WorkLimit
+    work_pagination: Annotated[WorkLimit, Query()] = WorkLimit
 ):
-    smts = select(Obra)
+    statement = select(Work)
 
     if search and search.strip():
-        termo = f'%{search.strip()}%'
-        smts = smts.where(
-                Obra.titulo.ilike(termo)
-                | Obra.titulo_alternativo.ilike(termo)
-                | Obra.autor.ilike(termo)
-                | Obra.artista.ilike(termo)
+        search_term = f'%{search.strip()}%'
+        statement = statement.where(
+                Work.title.ilike(search_term)
+                | Work.alternate_title.ilike(search_term)
+                | Work.author.ilike(search_term)
+                | Work.artist.ilike(search_term)
             )
 
-    if tipo is not None:
-        smts = smts.where(Obra.tipo == tipo)
+    if work_type is not None:
+        statement = statement.where(Work.work_type == work_type)
 
-    if genero is not None:
-        smts = smts.where(Obra.generos == genero)
+    if genre is not None:
+        statement = statement.where(Work.genres == genre)
 
     if status is not None:
-        smts = smts.where(Obra.status_publicacao == status)
+        statement = statement.where(Work.publication_status == status)
 
     # Calcula quantas obras pular a cada página
     # Ex: na página 3 vai pular 24 obras e começar na 25
-    offset = (limit_works.page - 1) * limit_works.limit
+    offset = (work_pagination.page - 1) * work_pagination.limit
     # Adiciona duas regras no smts
     # offset: diz quantas obras pular
     # limit: pega o limit no schema WorkLimit (12) e limita as obras por página
-    smts = smts.offset(offset).limit(limit_works.limit)
+    statement = statement.offset(offset).limit(work_pagination.limit)
     # resultado: Filtra tudo especificado em Obra
     # explorar_obras: Guarda todas as tabelas que atendem aos filtros
-    resultado = await session.scalars(select(smts))
-    explorar_obras = resultado.all()
+    result = await session.scalars(select(statement))
+    filtered_works = result.all()
 
     # Retorna uma lista usando obras dentro do schema WorkListResponse
-    return WorkListResponse(obras=explorar_obras)
+    return WorkListResponse(works=filtered_works)
 
 
 @app.get(
-    '/{obra_id}', status_code=HTTPStatus.OK, response_model=WorkDetailResponse
+    '/{work_id}', status_code=HTTPStatus.OK, response_model=WorkDetailResponse
 )
 async def work_detail(
     session: Session,
-    obra_id: uuid.UUID,
+    work_id: uuid.UUID,
 ):
 
-    obra = await session.scalar(select(Obra).where(Obra.id == obra_id))
+    work = await session.scalar(select(Work).where(Work.id == work_id))
 
-    if not obra:
+    if not work:
         raise HTTPException(
             detail='Obra não encontrada',
             status_code=HTTPStatus.NOT_FOUND,
         )
 
-    return obra
+    return work
 
 
 @app.get(
-    '/{obra_id}/reviews',
+    '/{work_id}/reviews',
     status_code=HTTPStatus.OK,
     response_model=ListReviewResponse,
 )
-async def read_reviews(session: Session, obra_id: uuid.UUID):
+async def read_reviews(session: Session, work_id: uuid.UUID):
 
-    resultado = await session.scalars(
-        select(Avaliacoes).where(Avaliacoes.obra_id == obra_id)
+    result = await session.scalars(
+        select(Review).where(Review.work_id == work_id)
         )
-    avaliacoes = resultado.all()
+    reviews = result.all()
 
-    return ListReviewResponse(avaliacoes=avaliacoes)
+    return ListReviewResponse(reviews=reviews)
 
 
 @app.post(
-    '/{obra_id}/reviews',
+    '/{work_id}/reviews',
     status_code=HTTPStatus.CREATED,
     response_model=ReviewResponse,
 )
 async def create_review(
     session: Session,
-    usuario: CurrentUser,
-    obra_id: uuid.UUID,
-    avaliacao: ReviewCreate
+    user: CurrentUser,
+    work_id: uuid.UUID,
+    review_data: ReviewCreate
 ):
-    obra = await session.scalar(select(Obra).where(Obra.id == obra_id))
-    if not obra:
+    work = await session.scalar(select(Work).where(Work.id == work_id))
+    if not work:
         raise HTTPException(
             detail='Essa não encontrada',
             status_code=HTTPStatus.NOT_FOUND,
         )
 
-    nota_avaliacao = Avaliacoes(
-        usuario_id=usuario.id,
-        obra_id=obra_id,
-        nome_usuario=usuario.nome_usuario,
-        nota=avaliacao.nota,
-        comentario=avaliacao.comentario,
+    review = Review(
+        user_id=user.id,
+        work_id=work_id,
+        username=user.username,
+        rating=review_data.rating,
+        comment=review_data.comment,
     )
 
-    session.add(nota_avaliacao)
+    session.add(review)
     await session.commit()
-    await session.refresh(nota_avaliacao)
+    await session.refresh(review)
 
-    return nota_avaliacao
+    return review

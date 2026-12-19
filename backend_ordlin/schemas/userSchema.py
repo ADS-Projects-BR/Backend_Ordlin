@@ -5,36 +5,36 @@ from pydantic import BaseModel, ConfigDict, EmailStr, Field
 
 class UserPublic(BaseModel):
     id: uuid.UUID
-    nome_usuario: str
+    username: str
     email: EmailStr
     model_config = ConfigDict(from_attributes=True)
 
 
-class UserCadastro(BaseModel):
-    nome_usuario: str
+class UserCreate(BaseModel):
+    username: str
     email: EmailStr
-    senha: str
+    password: str
 
 
 class UserLogin(BaseModel):
     email: EmailStr
-    senha: str
+    password: str
 
 
-class UserList(BaseModel):
-    usuarios: list[UserPublic]
+class UserListResponse(BaseModel):
+    users: list[UserPublic]
 
 
 class UserUpdate(BaseModel):
     """Campos aceitos ao atualizar um usuario existente."""
 
     email: EmailStr | None = None
-    senha: str | None = None
-    nome_usuario: str | None = None
-    nome_exibicao: str | None = None
+    password: str | None = None
+    username: str | None = None
+    display_name: str | None = None
     bio: str | None = None
 
 
-class FilterPage(BaseModel):
+class PageFilter(BaseModel):
     limit: int = Field(ge=1, default=10)
     offset: int = Field(ge=0, default=0)

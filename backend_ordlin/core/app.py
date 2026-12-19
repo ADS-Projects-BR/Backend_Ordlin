@@ -13,4 +13,4 @@ app.include_router(works_router)
 
 @app.get('/', status_code=200)
 def read_message():
-    return {'Mensagem': 'Aplicação no ar'}
+    return {'message': 'Aplicação no ar'}

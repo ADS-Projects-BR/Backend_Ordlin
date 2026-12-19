@@ -77,10 +77,10 @@ async def token(client, user):
 
 @pytest_asyncio.fixture
 async def user(session):
-    password = 'senha'
+    password = 'password'
 
     user = UserFactory(
-        password_hash=get_password_hash(password),
+        hashed_password=get_password_hash(password),
     )
 
     session.add(user)
@@ -105,7 +105,7 @@ class UserFactory(factory.Factory):
 
     email = factory.LazyAttribute(lambda obj: f'{obj.username}@test.com')
 
-    password_hash = factory.LazyAttribute(
+    hashed_password = factory.LazyAttribute(
         lambda obj: get_password_hash(obj.username)
     )
 

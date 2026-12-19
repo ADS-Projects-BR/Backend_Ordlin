@@ -7,12 +7,12 @@ from sqlalchemy import select
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from backend_ordlin.core.database import get_current_user, get_session
-from backend_ordlin.core.models import Avaliacoes, Usuario
+from backend_ordlin.core.models import Review, User
 from backend_ordlin.schemas import ReviewResponse, ReviewUpdate
 
 app = APIRouter(prefix='/api/v1/reviews/', tags=['reviews'])
 Session = Annotated[AsyncSession, Depends(get_session)]
-CurrentUser = Annotated[Usuario, Depends(get_current_user)]
+CurrentUser = Annotated[User, Depends(get_current_user)]
 
 
 @app.patch(
@@ -23,12 +23,12 @@ CurrentUser = Annotated[Usuario, Depends(get_current_user)]
 async def update_review(
     review_id: uuid.UUID,
     session: Session,
-    usuario: CurrentUser,
+    user: CurrentUser,
     review: ReviewUpdate,
 ):
     db_review = await session.scalar(
-        select(Avaliacoes).where(
-            Avaliacoes.usuario_id == usuario.id, Avaliacoes.id == review_id)
+        select(Review).where(
+            Review.user_id == user.id, Review.id == review_id)
     )
 
     if not db_review:
@@ -58,10 +58,10 @@ async def update_review(
 async def delete_review(
     review_id: uuid.UUID,
     session: Session,
-    usuario: CurrentUser
+    user: CurrentUser
 ):
     review = session.scalar(
-        select(Avaliacoes).where(Avaliacoes.id == review_id)
+        select(Review).where(Review.id == review_id)
         )
 
     if not review:
