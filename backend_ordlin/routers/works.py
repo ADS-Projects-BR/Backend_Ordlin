@@ -7,12 +7,10 @@ from sqlalchemy import select
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from backend_ordlin.core.database import get_session
-from backend_ordlin.core.models import Review, WorkGenre, Work, User
+from backend_ordlin.core.models import Review, User, Work, WorkGenre
 from backend_ordlin.core.security import get_current_user
-from backend_ordlin.schemas.WorkSchemas import (
-    ListReviewResponse,
-    ReviewCreate,
-    ReviewResponse,
+from backend_ordlin.schemas.ReviewSchema import ListReviewResponse
+from backend_ordlin.schemas.WorkSchema import (
     WorkDetailResponse,
     WorkLimit,
     WorkListResponse,
@@ -102,36 +100,3 @@ async def read_reviews(session: Session, work_id: uuid.UUID):
     reviews = result.all()
 
     return ListReviewResponse(reviews=reviews)
-
-
-@app.post(
-    '/{work_id}/reviews',
-    status_code=HTTPStatus.CREATED,
-    response_model=ReviewResponse,
-)
-async def create_review(
-    session: Session,
-    user: CurrentUser,
-    work_id: uuid.UUID,
-    review_data: ReviewCreate
-):
-    work = await session.scalar(select(Work).where(Work.id == work_id))
-    if not work:
-        raise HTTPException(
-            detail='Essa não encontrada',
-            status_code=HTTPStatus.NOT_FOUND,
-        )
-
-    review = Review(
-        user_id=user.id,
-        work_id=work_id,
-        username=user.username,
-        rating=review_data.rating,
-        comment=review_data.comment,
-    )
-
-    session.add(review)
-    await session.commit()
-    await session.refresh(review)
-
-    return review

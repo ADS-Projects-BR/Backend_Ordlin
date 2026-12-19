@@ -8,7 +8,7 @@ from sqlalchemy.exc import IntegrityError
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from backend_ordlin.core.database import get_session
-from backend_ordlin.core.models import Review, ReadingListItem, ReadingList, User
+from backend_ordlin.core.models import User
 from backend_ordlin.core.security import (
     get_current_user,
     get_password_hash,
@@ -19,11 +19,6 @@ from backend_ordlin.schemas.userSchema import (
     UserListResponse,
     UserPublic,
     UserUpdate,
-)
-from backend_ordlin.schemas.WorkSchemas import (
-    ListReviewResponse,
-    ReadingListDetailResponse,
-    ReadingListItemDetailResponse,
 )
 
 app = APIRouter(prefix='/api/v1/users', tags=['users'])
@@ -96,7 +91,9 @@ async def update_user(
         if field_name in update_data:
             setattr(current_user, field_name, update_data[field_name])
     if 'password' in update_data:
-        current_user.hashed_password = get_password_hash(update_data['password'])
+        current_user.hashed_password = get_password_hash(
+            update_data['password']
+        )
 
     try:
         await session.commit()
@@ -125,89 +122,3 @@ async def delete_user(
     await session.commit()
 
     return {'message': 'Usuário deletado'}
-
-
-@app.get(
-    '/{username}/reviews',
-    status_code=HTTPStatus.OK,
-    response_model=ListReviewResponse
-)
-async def list_user_reviews(session: Session, username: str):
-    user = await session.scalar(
-        select(User).where(User.username == username)
-    )
-    if not user:
-        raise HTTPException(
-            detail='Usuário não encontrado',
-            status_code=HTTPStatus.NOT_FOUND,
-        )
-
-    user_reviews = await session.scalars(
-        select(Review).where(Review.user_id == user.id)
-    )
-    user_reviews = user_reviews.all()
-
-    return ListReviewResponse(reviews=user_reviews)
-
-
-@app.get(
-    '/{username}/list',
-    status_code=HTTPStatus.OK,
-    response_model=ReadingListDetailResponse,
-)
-async def user_lists(session: Session, username: str):
-    user = await session.scalar(
-        select(User).where(User.username == username)
-    )
-    if not user:
-        raise HTTPException(
-            detail='Usuário não encontrado',
-            status_code=HTTPStatus.NOT_FOUND,
-        )
-    user_lists = await session.scalars(
-        select(ReadingList).where(ReadingList.user_id == user.id,
-        ReadingList.is_public.is_(True))
-    )
-    public_lists = user_lists.all()
-
-    return ReadingListDetailResponse(lists=public_lists)
-
-
-@app.get('/{username}/list/{list_id}',
-    status_code=HTTPStatus.OK,
-    response_model=ReadingListItemDetailResponse
-)
-async def get_user_list_items(
-    session: Session,
-    username: str,
-    list_id: uuid.UUID,
-):
-    user = await session.scalar(
-        select(User).where(User.username == username)
-    )
-
-    if not user:
-        raise HTTPException(
-            detail='Usuário não encontrado',
-            status_code=HTTPStatus.NOT_FOUND,
-        )
-
-    reading_list = await session.scalar(
-        select(ReadingList).where(ReadingList.id == list_id,
-        ReadingList.user_id == user.id,
-        ReadingList.is_public.is_(True)
-        )
-    )
-
-    if not reading_list:
-        raise HTTPException(
-            detail='Lista não encontrada',
-            status_code=HTTPStatus.NOT_FOUND
-        )
-
-    reading_list_items = await session.scalars(
-        select(ReadingListItem).where(ReadingListItem.reading_list_id == reading_list.id,)
-    )
-
-    all_list_items = reading_list_items.all()
-    return ReadingListItemDetailResponse(items=all_list_items)

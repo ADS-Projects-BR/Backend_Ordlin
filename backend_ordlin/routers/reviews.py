@@ -6,13 +6,82 @@ from fastapi import APIRouter, Depends, HTTPException
 from sqlalchemy import select
 from sqlalchemy.ext.asyncio import AsyncSession
 
-from backend_ordlin.core.database import get_current_user, get_session
-from backend_ordlin.core.models import Review, User
-from backend_ordlin.schemas import ReviewResponse, ReviewUpdate
+from backend_ordlin.core.database import get_session
+from backend_ordlin.core.models import Review, User, Work
+from backend_ordlin.core.security import get_current_user
+from backend_ordlin.schemas.ReviewSchema import (
+    ListReviewResponse,
+    ReviewCreate,
+    ReviewResponse,
+    ReviewUpdate,
+)
 
-app = APIRouter(prefix='/api/v1/reviews/', tags=['reviews'])
+app = APIRouter(prefix='/api/v1/reviews', tags=['reviews'])
 Session = Annotated[AsyncSession, Depends(get_session)]
 CurrentUser = Annotated[User, Depends(get_current_user)]
+
+
+@app.get(
+    '/{username}/reviews',
+    status_code=HTTPStatus.OK,
+    response_model=ListReviewResponse
+)
+async def list_user_reviews(session: Session, username: str):
+    user = await session.scalar(
+        select(User).where(User.username == username)
+    )
+    if not user:
+        raise HTTPException(
+            detail='Usuário não encontrado',
+            status_code=HTTPStatus.NOT_FOUND,
+        )
+
+    user_reviews = await session.scalars(
+        select(Review).where(Review.user_id == user.id)
+    )
+    user_reviews = user_reviews.all()
+
+    return ListReviewResponse(reviews=user_reviews)
+
+
+@app.post(
+    '/{work_id}',
+    status_code=HTTPStatus.CREATED,
+    response_model=ReviewResponse,
+)
+async def create_review(
+    session: Session,
+    current_user: CurrentUser,
+    user_id: uuid.UUID,
+    work_id: uuid.UUID,
+    review_data: ReviewCreate
+):
+    if current_user.id != user_id:
+        raise HTTPException(
+            status_code=HTTPStatus.FORBIDDEN,
+            detail='Nao tem permissao',
+        )
+
+    work = await session.scalar(select(Work).where(Work.id == work_id))
+    if not work:
+        raise HTTPException(
+            detail='Obra não encontrada',
+            status_code=HTTPStatus.NOT_FOUND,
+        )
+
+    review = Review(
+        user_id=current_user.id,
+        work_id=work_id,
+        username=current_user.username,
+        rating=review_data.rating,
+        comment=review_data.comment,
+    )
+
+    session.add(review)
+    await session.commit()
+    await session.refresh(review)
+
+    return review
 
 
 @app.patch(
@@ -22,13 +91,20 @@ CurrentUser = Annotated[User, Depends(get_current_user)]
 )
 async def update_review(
     review_id: uuid.UUID,
+    user_id: uuid.UUID,
     session: Session,
-    user: CurrentUser,
+    current_user: CurrentUser,
     review: ReviewUpdate,
 ):
+    if current_user.id != user_id:
+        raise HTTPException(
+            status_code=HTTPStatus.FORBIDDEN,
+            detail='Nao tem permissao',
+        )
+
     db_review = await session.scalar(
         select(Review).where(
-            Review.user_id == user.id, Review.id == review_id)
+            Review.user_id == current_user.id, Review.id == review_id)
     )
 
     if not db_review:
@@ -53,15 +129,23 @@ async def update_review(
 @app.delete(
     '/{review_id}',
     status_code=HTTPStatus.OK,
-    response_model=ReviewResponse
 )
 async def delete_review(
     review_id: uuid.UUID,
+    user_id: uuid.UUID,
     session: Session,
-    user: CurrentUser
+    current_user: CurrentUser
 ):
-    review = session.scalar(
-        select(Review).where(Review.id == review_id)
+    if current_user.id != user_id:
+        raise HTTPException(
+            status_code=HTTPStatus.FORBIDDEN,
+            detail='Nao tem permissao',
+        )
+
+    review = await session.scalar(
+        select(Review).where(
+            Review.id == review_id, Review.user_id == current_user.id
+            )
         )
 
     if not review:
@@ -70,8 +154,7 @@ async def delete_review(
             status_code=HTTPStatus.NOT_FOUND,
         )
 
-    session.delete(review)
+    await session.delete(review)
     await session.commit()
-    await session.refresh(review)
 
     return {'message': 'Avaliação deletada'}
