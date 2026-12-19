@@ -1,7 +1,11 @@
+from contextlib import contextmanager
+from datetime import datetime, timezone
+
 import factory
 import pytest
 import pytest_asyncio
 from httpx import ASGITransport, AsyncClient
+from sqlalchemy import event
 from sqlalchemy.ext.asyncio import AsyncSession, create_async_engine
 from testcontainers.postgres import PostgresContainer
 
@@ -117,3 +121,33 @@ def user_data():
         'email': 'taina@test.com',
         'password': '123456',
     }
+
+
+@contextmanager
+def _mock_db_time(
+    model,
+    time=datetime(2026, 12, 28, tzinfo=timezone.utc),
+):
+    # Isso roda automaticamente antes de um insert e cria um horário falso
+    # O target é o objeto que está prestes a ser salvo (ex: User)
+    def fake_time_hook(mapper, connection, target):
+        # Troca as datas reais pela data falsa do teste
+        # evitando falha por diferença de segundos.
+        # O `hasattr` evita erro se a tabela não tiver algum desses dois campos
+        if hasattr(target, 'created_at'):
+            target.created_at = time
+
+        if hasattr(target, 'updated_at'):
+            target.updated_at = time
+
+    event.listen(model, 'before_insert', fake_time_hook)
+
+    try:
+        yield time
+    finally:
+        event.remove(model, 'before_insert', fake_time_hook)
+
+
+@pytest.fixture
+def mock_db_time():
+    return _mock_db_time
