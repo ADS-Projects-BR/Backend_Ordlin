@@ -395,8 +395,12 @@ class ReadingListItem(Base):
     __tablename__ = 'reading_list_items'
 
     __table_args__ = (
-        UniqueConstraint('reading_list_id', 'work_id', name='uq_reading_list_work'),
-        CheckConstraint('position >= 1', name='ck_reading_list_items_position'),
+        UniqueConstraint(
+            'reading_list_id', 'work_id', name='uq_reading_list_work'
+        ),
+        CheckConstraint(
+            'position >= 1', name='ck_reading_list_items_position'
+        ),
     )
 
     id = Column(UUID(as_uuid=True), primary_key=True, default=uuid.uuid4)
