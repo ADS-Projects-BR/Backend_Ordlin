@@ -3,7 +3,7 @@ from http import HTTPStatus
 from typing import Annotated
 
 from fastapi import APIRouter, Depends, HTTPException, Query
-from sqlalchemy import or_, select
+from sqlalchemy import select
 from sqlalchemy.exc import IntegrityError
 from sqlalchemy.ext.asyncio import AsyncSession
 
@@ -31,10 +31,7 @@ async def create_user(user: UserCreate, session: Session):
 
     db_user = await session.scalar(
         select(User).where(
-            or_(
-                User.username == user.username,
-                User.email == user.email,
-            )
+            (User.username == user.username) | (User.email == user.email)
         )
     )
 
@@ -68,7 +65,9 @@ async def list_users(
     user_pagination: Annotated[PageFilter, Query()],
 ):
     user = await session.scalars(
-        select(User).limit(user_pagination.limit).offset(user_pagination.offset)
+        select(User)
+        .limit(user_pagination.limit)
+        .offset(user_pagination.offset)
     )
     return {'users': user.all()}
 

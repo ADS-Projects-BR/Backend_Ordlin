@@ -31,35 +31,33 @@ CurrentUser = Annotated[User, Depends(get_current_user)]
     response_model=ReadingListDetailResponse,
 )
 async def user_lists(session: Session, username: str):
-    user = await session.scalar(
-        select(User).where(User.username == username)
-    )
+    user = await session.scalar(select(User).where(User.username == username))
     if not user:
         raise HTTPException(
             detail='Usuário não encontrado',
             status_code=HTTPStatus.NOT_FOUND,
         )
     user_lists = await session.scalars(
-        select(ReadingList).where(ReadingList.user_id == user.id,
-        ReadingList.is_public.is_(True))
+        select(ReadingList).where(
+            ReadingList.user_id == user.id, ReadingList.is_public.is_(True)
+        )
     )
     public_lists = user_lists.all()
 
     return ReadingListDetailResponse(lists=public_lists)
 
 
-@app.get('/{username}/list/{list_id}',
+@app.get(
+    '/{username}/list/{list_id}',
     status_code=HTTPStatus.OK,
-    response_model=ReadingListItemDetailResponse
+    response_model=ReadingListItemDetailResponse,
 )
 async def get_user_list_items(
     session: Session,
     username: str,
     list_id: uuid.UUID,
 ):
-    user = await session.scalar(
-        select(User).where(User.username == username)
-    )
+    user = await session.scalar(select(User).where(User.username == username))
 
     if not user:
         raise HTTPException(
@@ -68,16 +66,16 @@ async def get_user_list_items(
         )
 
     reading_list = await session.scalar(
-        select(ReadingList).where(ReadingList.id == list_id,
-        ReadingList.user_id == user.id,
-        ReadingList.is_public.is_(True)
+        select(ReadingList).where(
+            ReadingList.id == list_id,
+            ReadingList.user_id == user.id,
+            ReadingList.is_public.is_(True),
         )
     )
 
     if not reading_list:
         raise HTTPException(
-            detail='Lista não encontrada',
-            status_code=HTTPStatus.NOT_FOUND
+            detail='Lista não encontrada', status_code=HTTPStatus.NOT_FOUND
         )
 
     reading_list_items = await session.scalars(
@@ -91,9 +89,7 @@ async def get_user_list_items(
 
 
 @app.post(
-    '/',
-    status_code=HTTPStatus.CREATED,
-    response_model=ReadingListResponse
+    '/', status_code=HTTPStatus.CREATED, response_model=ReadingListResponse
 )
 async def create_list(
     session: Session,
@@ -123,9 +119,7 @@ async def create_list(
 
 
 @app.patch(
-    '/{list_id}',
-    status_code=HTTPStatus.OK,
-    response_model=ReadingListResponse
+    '/{list_id}', status_code=HTTPStatus.OK, response_model=ReadingListResponse
 )
 async def update_list(
     session: Session,
@@ -142,7 +136,8 @@ async def update_list(
 
     db_list = await session.scalar(
         select(ReadingList).where(
-            ReadingList.user_id == current_user.id, ReadingList.id == list_id)
+            ReadingList.user_id == current_user.id, ReadingList.id == list_id
+        )
     )
 
     if not db_list:
@@ -190,7 +185,7 @@ async def delete_list(
 @app.post(
     '/{list_id}/items',
     status_code=HTTPStatus.CREATED,
-    response_model=ReadingListResponse
+    response_model=ReadingListResponse,
 )
 async def add_work(
     session: Session,
@@ -208,7 +203,7 @@ async def add_work(
     reading_list = await session.scalar(
         select(ReadingList).where(
             ReadingList.user_id == current_user.id, ReadingList.id == list_id
-            )
+        )
     )
 
     if not reading_list:
@@ -233,7 +228,7 @@ async def add_work(
 @app.patch(
     '/{list_id}/items/{item_id}',
     status_code=HTTPStatus.OK,
-    response_model=ReadingListItemResponse
+    response_model=ReadingListItemResponse,
 )
 async def update_items_list(
     session: Session,
@@ -263,7 +258,7 @@ async def update_items_list(
     db_items = await session.scalar(
         select(ReadingListItem).where(
             ReadingListItem.reading_list_id == list_id,
-            ReadingListItem.id == item_id
+            ReadingListItem.id == item_id,
         )
     )
 
@@ -316,7 +311,7 @@ async def delete_work(
         select(ReadingListItem).where(
             ReadingListItem.id == item_id,
             ReadingListItem.reading_list_id == list_id,
-            ReadingListItem.work_id == work_id
+            ReadingListItem.work_id == work_id,
         )
     )
     if not item:

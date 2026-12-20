@@ -25,23 +25,21 @@ CurrentUser = Annotated[User, Depends(get_current_user)]
 async def list_works(
     session: Session,
     search: str | None = None,
-    work_type: Literal['manga', 'manhwa', 'manhua', 'book']
-    | None = None,
+    work_type: Literal['manga', 'manhwa', 'manhua', 'book'] | None = None,
     genre: WorkGenre | None = None,
-    status: Literal['In progress', 'Completed', 'On hiatus']
-    | None = None,
-    work_pagination: Annotated[WorkLimit, Query()] = WorkLimit
+    status: Literal['In progress', 'Completed', 'On hiatus'] | None = None,
+    work_pagination: Annotated[WorkLimit, Query()] = WorkLimit,
 ):
     statement = select(Work)
 
     if search and search.strip():
         search_term = f'%{search.strip()}%'
         statement = statement.where(
-                Work.title.ilike(search_term)
-                | Work.alternate_title.ilike(search_term)
-                | Work.author.ilike(search_term)
-                | Work.artist.ilike(search_term)
-            )
+            Work.title.ilike(search_term)
+            | Work.alternate_title.ilike(search_term)
+            | Work.author.ilike(search_term)
+            | Work.artist.ilike(search_term)
+        )
 
     if work_type is not None:
         statement = statement.where(Work.work_type == work_type)
@@ -96,7 +94,7 @@ async def read_reviews(session: Session, work_id: uuid.UUID):
 
     result = await session.scalars(
         select(Review).where(Review.work_id == work_id)
-        )
+    )
     reviews = result.all()
 
     return ListReviewResponse(reviews=reviews)

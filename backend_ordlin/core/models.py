@@ -91,9 +91,7 @@ class UserLibrary(Base):
     __tablename__ = 'user_libraries'
 
     __table_args__ = (
-        UniqueConstraint(
-            'user_id', 'work_id', name='uq_user_work_library'
-        ),
+        UniqueConstraint('user_id', 'work_id', name='uq_user_work_library'),
     )
 
     id = Column(UUID(as_uuid=True), primary_key=True, default=uuid.uuid4)
@@ -131,9 +129,7 @@ class FavoriteWork(Base):
     __tablename__ = 'favorite_works'
 
     __table_args__ = (
-        UniqueConstraint(
-            'user_id', 'work_id', name='uq_user_work_favorite'
-        ),
+        UniqueConstraint('user_id', 'work_id', name='uq_user_work_favorite'),
     )
 
     id = Column(UUID(as_uuid=True), primary_key=True, default=uuid.uuid4)
@@ -165,9 +161,7 @@ class FeaturedWork(Base):
         UniqueConstraint(
             'user_id', 'position', name='uq_user_position_featured'
         ),
-        UniqueConstraint(
-            'user_id', 'work_id', name='uq_user_work_featured'
-        ),
+        UniqueConstraint('user_id', 'work_id', name='uq_user_work_featured'),
         CheckConstraint('position >= 1', name='ck_featured_position'),
     )
 
