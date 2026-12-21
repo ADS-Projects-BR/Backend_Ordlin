@@ -7,7 +7,7 @@ from backend_ordlin.schemas.userSchema import UserPublic
 
 @pytest.mark.asyncio
 async def test_create_user(client, user_data):
-    response = await client.post('/api/v1/users/create_user', json=user_data)
+    response = await client.post('/api/v1/users/create/', json=user_data)
     assert response.status_code == HTTPStatus.CREATED
 
     assert response.json()['username'] == user_data['username']

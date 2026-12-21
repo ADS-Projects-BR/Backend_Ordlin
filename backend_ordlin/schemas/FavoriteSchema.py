@@ -35,5 +35,9 @@ class TopWorkPublic(BaseModel):
     model_config = ConfigDict(from_attributes=True)
 
 
+class TopWorkList(BaseModel):
+    top_work : list[TopWorkPublic] = Field(min_length=1, max_length=5)
+
+
 class TopWorkUpdate(BaseModel):
     position: int = Field(ge=1, le=5)

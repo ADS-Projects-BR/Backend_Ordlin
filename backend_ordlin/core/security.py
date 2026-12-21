@@ -60,7 +60,9 @@ async def get_current_user(
     )
     try:
         payload = decode(
-            token, settings.SECRET_KEY, algorithm=settings.ALGORITHM
+            token,
+            settings.SECRET_KEY,
+            algorithms=[settings.ALGORITHM],
         )
         email = payload.get('sub')
         if not email:

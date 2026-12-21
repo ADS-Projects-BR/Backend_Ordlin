@@ -26,7 +26,7 @@ Session = Annotated[AsyncSession, Depends(get_session)]
 CurrentUser = Annotated[User, Depends(get_current_user)]
 
 
-@app.post('/create_user/', status_code=201, response_model=UserPublic)
+@app.post('/create/', status_code=201, response_model=UserPublic)
 async def create_user(user: UserCreate, session: Session):
 
     db_user = await session.scalar(
@@ -58,7 +58,7 @@ async def create_user(user: UserCreate, session: Session):
     return db_user
 
 
-@app.get('/users/', response_model=UserListResponse)
+@app.get('/', response_model=UserListResponse)
 async def list_users(
     session: Session,
     current_user: CurrentUser,
