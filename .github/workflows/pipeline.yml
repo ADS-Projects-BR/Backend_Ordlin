@@ -27,7 +27,7 @@ jobs:
         run: poetry install --with dev
 
       - name: Rodando linter
-        run: poetry run poe lint
+        run: poetry run ruff check .
 
       - name: Executar testes
-        run: poetry run poe test
+        run: poetry run pytest
