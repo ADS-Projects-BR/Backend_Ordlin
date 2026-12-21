@@ -36,7 +36,7 @@ class TopWorkPublic(BaseModel):
 
 
 class TopWorkList(BaseModel):
-    top_work : list[TopWorkPublic] = Field(min_length=1, max_length=5)
+    top_work: list[TopWorkPublic] = Field(min_length=1, max_length=5)
 
 
 class TopWorkUpdate(BaseModel):
