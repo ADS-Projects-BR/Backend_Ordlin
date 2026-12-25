@@ -18,8 +18,8 @@ from backend_ordlin.schemas.LibrarySchema import (
 )
 
 app = APIRouter(prefix='/api/v1/Userlibrary', tags=['Library'])
-Session = Annotated(AsyncSession, Depends(get_session))
-Current_user = Annotated(User, Depends(get_current_user))
+Session = Annotated[AsyncSession, Depends(get_session)]
+Current_user = Annotated[User, Depends(get_current_user)]
 
 
 @app.get('/list_library/', status_code=200, response_model=list[LibraryPublic])
@@ -29,13 +29,11 @@ async def list_library(session: Session, current_user: Current_user):
         select(UserLibrary).where(UserLibrary.user_id == current_user.id)
     )
     library = query.all()
-    if not library:
-        return []
 
     return library
 
 
-@app.post('/create_library/', status_code=201, response_model=LibraryPublic)
+@app.post('/create/', status_code=201, response_model=LibraryPublic)
 async def create_library(
     library: LibraryCreate, session: Session, current_user: Current_user
 ):
@@ -58,7 +56,7 @@ async def create_library(
         user_id=current_user.id, work_id=library.work_id, status=library.status
     )
     session.add(new_library)
-    await session.commit(new_library)
+    await session.commit()
     await session.refresh(new_library)
 
     return new_library
@@ -83,7 +81,7 @@ async def update_library(
             detail='Obra não encontrada na biblioteca.',
         )
     query.status = library.status
-    await session.commit(query)
+    await session.commit()
     await session.refresh(query)
     return query
 
