@@ -1,10 +1,10 @@
 from datetime import datetime
 from uuid import UUID
 
-from backend_ordlin.schemas.WorkSchemas import WorkResponse
 from pydantic import BaseModel, ConfigDict
 
-from .models import LibraryStatus
+from backend_ordlin.core.models import LibraryStatus
+from backend_ordlin.schemas.WorkSchema import WorkResponse
 
 
 class LibraryCreate(BaseModel):

@@ -21,7 +21,7 @@ async def test_list_user(client, user, token):
         '/api/v1/users/',
         headers={'Authorization': f'Bearer {token}'},
     )
-    assert response.status_code == HTTPStatus.OK, response.json()
+    assert response.status_code == HTTPStatus.OK
     assert response.json() == {'users': [user_schema]}
 
 

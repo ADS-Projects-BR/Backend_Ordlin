@@ -22,14 +22,12 @@ CurrentUser = Annotated[User, Depends(get_current_user)]
 
 @app.get('/', status_code=200, response_model=FavoriteList)
 async def list_favorite(session: Session, current_user: CurrentUser):
-    query = await session.scalar(
+    query = await session.scalars(
         select(FavoriteWork).where(FavoriteWork.user_id == current_user.id)
     )
     favorites = query.all()
-    if not favorites:
-        return []
 
-    return favorites
+    return {'favorites': favorites}
 
 
 @app.post('/create/', response_model=FavoriteWorkPublic)
@@ -38,24 +36,24 @@ async def create_favorite(
     session: Session,
     current_user: CurrentUser,
 ):
-    favorite = await session.scalar(
-        select(Work).where(Work.id == FavoriteWorkCreate.work_id)
+    work = await session.scalar(
+        select(Work).where(Work.id == favorite.work_id)
     )
 
-    if not favorite:
+    if not work:
         raise HTTPException(
             HTTPStatus.NOT_FOUND,
             detail='Obra não encontrada',
         )
 
-    query = await session.scalar(
-        select(FavoriteList).where(
+    existing_favorite = await session.scalar(
+        select(FavoriteWork).where(
             FavoriteWork.user_id == current_user.id,
             FavoriteWork.work_id == favorite.work_id,
         )
     )
 
-    if query:
+    if existing_favorite:
         raise HTTPException(
             HTTPStatus.CONFLICT,
             detail='Essa obra já foi adicionada aos favoritos.',
@@ -65,7 +63,7 @@ async def create_favorite(
     )
 
     session.add(new_favorite)
-    await session.commit(new_favorite)
+    await session.commit()
     await session.refresh(new_favorite)
 
     return new_favorite
@@ -87,7 +85,7 @@ async def delete_favorite(
     if not query:
         raise HTTPException(
             HTTPStatus.NOT_FOUND,
-            detail='Favorito não encontrado.',
+            detail='Favoritos não encontrado.',
         )
 
     await session.delete(query)

@@ -11,7 +11,13 @@ from testcontainers.postgres import PostgresContainer
 
 from backend_ordlin.core.app import app
 from backend_ordlin.core.database import get_session
-from backend_ordlin.core.models import Base, User
+from backend_ordlin.core.models import (
+    Base,
+    FavoriteWork,
+    User,
+    Work,
+    WorkGenre,
+)
 from backend_ordlin.core.security import get_password_hash
 from backend_ordlin.core.settings import Settings
 
@@ -151,3 +157,27 @@ def _mock_db_time(
 @pytest.fixture
 def mock_db_time():
     return _mock_db_time
+
+
+@pytest_asyncio.fixture
+async def work(session):
+    work = Work(
+        title='Obra Teste',
+        work_type='manga',
+        author='Autor Teste',
+        publication_status='In progress',
+        genres=WorkGenre.fantasy,
+    )
+    session.add(work)
+    await session.commit()
+    await session.refresh(work)
+    return work
+
+
+@pytest_asyncio.fixture
+async def favorite_work(session, user, work):
+    favorite = FavoriteWork(user_id=user.id, work_id=work.id)
+    session.add(favorite)
+    await session.commit()
+    await session.refresh(favorite)
+    return favorite
