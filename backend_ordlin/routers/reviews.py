@@ -95,7 +95,7 @@ async def update_review(
     if current_user.id != user_id:
         raise HTTPException(
             status_code=HTTPStatus.FORBIDDEN,
-            detail='Nao tem permissao',
+            detail='Você não tem permissão',
         )
 
     db_review = await session.scalar(
@@ -124,7 +124,7 @@ async def update_review(
 
 
 @app.delete(
-    '/{review_id}',
+    '/{user_id}/{review_id}',
     status_code=HTTPStatus.OK,
 )
 async def delete_review(
@@ -136,7 +136,7 @@ async def delete_review(
     if current_user.id != user_id:
         raise HTTPException(
             status_code=HTTPStatus.FORBIDDEN,
-            detail='Nao tem permissao',
+            detail='Você não tem permissão',
         )
 
     review = await session.scalar(
