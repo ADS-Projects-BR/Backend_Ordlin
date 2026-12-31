@@ -105,7 +105,7 @@ async def test_create_review_forbidden(client, token, work):
         f'/api/v1/reviews/{work.id}',
         params={'user_id': str(other_user_id)},
         headers={'Authorization': f'Bearer {token}'},
-        json={'rating': 5, 'comment': 'Mudou minha vida',},
+        json={'rating': 5, 'comment': 'Mudou minha vida'},
     )
 
     assert response.status_code == HTTPStatus.FORBIDDEN
@@ -127,10 +127,11 @@ async def test_work_not_found_for_review(client, token, user):
 
 @pytest.mark.asyncio
 async def test_update_review(client, session, token, user, work):
+    expected_rating = 4
     review = ReviewFactory(
         user_id=user.id,
         work_id=work.id,
-        rating=4,
+        rating=expected_rating,
         comment='Queria que mudasse minha vida',
     )
     session.add(review)
@@ -149,7 +150,7 @@ async def test_update_review(client, session, token, user, work):
 
     assert data.id == review.id
     assert data.comment == 'Atualizado'
-    assert data.rating == 4
+    assert data.rating == expected_rating
 
 
 @pytest.mark.asyncio

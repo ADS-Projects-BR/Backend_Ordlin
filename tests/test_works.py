@@ -3,10 +3,6 @@ from http import HTTPStatus
 
 import pytest
 
-from backend_ordlin.schemas.ReviewSchema import (
-    ListReviewResponse,
-    ReviewResponse,
-)
 from backend_ordlin.schemas.WorkSchema import WorkDetailResponse
 
 
