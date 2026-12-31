@@ -34,6 +34,36 @@ async def test_jwt_invalid_token(client):
     }
 
 
+@pytest.mark.asyncio
+async def test_jwt_without_subject(client):
+    token = create_access_token({'token': 'without-subject'})
+
+    response = await client.delete(
+        f'/api/v1/users/delete/{uuid.uuid4()}',
+        headers={'Authorization': f'Bearer {token}'},
+    )
+
+    assert response.status_code == HTTPStatus.UNAUTHORIZED
+    assert response.json() == {
+        'detail': 'Não foi possível validar as credenciais'
+    }
+
+
+@pytest.mark.asyncio
+async def test_jwt_with_nonexistent_user(client):
+    token = create_access_token({'sub': 'inexistent@test.com'})
+
+    response = await client.delete(
+        f'/api/v1/users/delete/{uuid.uuid4()}',
+        headers={'Authorization': f'Bearer {token}'},
+    )
+
+    assert response.status_code == HTTPStatus.UNAUTHORIZED
+    assert response.json() == {
+        'detail': 'Não foi possível validar as credenciais'
+    }
+
+
 def test_get_password_hash():
     password = 'senha1223'
     password_hash = get_password_hash(password)

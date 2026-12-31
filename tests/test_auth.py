@@ -56,6 +56,17 @@ async def test_token_inexistent_user(client):
 
 
 @pytest.mark.asyncio
+async def test_token_incorrect_password(client, user):
+    response = await client.post(
+        '/auth/token',
+        data={'username': user.email, 'password': 'incorrect-password'},
+    )
+
+    assert response.status_code == HTTPStatus.UNAUTHORIZED
+    assert response.json()['detail'] == 'Email ou senha incorreta.'
+
+
+@pytest.mark.asyncio
 async def test_refresh_token(client, token):
     response = await client.post(
         '/auth/refresh_token', headers={'Authorization': f'Bearer {token}'}
