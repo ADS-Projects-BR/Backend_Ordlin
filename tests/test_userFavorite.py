@@ -4,10 +4,16 @@ from http import HTTPStatus
 import pytest
 
 from backend_ordlin.schemas.FavoriteSchema import FavoriteWorkPublic
+from tests.test_works import WorkFactory
 
 
 @pytest.mark.asyncio
-async def test_create_favorito(client, token, user, work):
+async def test_create_favorito(client, session, token, user):
+    work = WorkFactory()
+    session.add(work)
+    await session.commit()
+    await session.refresh(work)
+
     response = await client.post(
         '/api/v1/favorite/create/',
         headers={'Authorization': f'Bearer {token}'},

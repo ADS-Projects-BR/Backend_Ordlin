@@ -53,7 +53,7 @@ class ReadingListItemResponse(BaseModel):
     id: uuid.UUID
     position: int
     added_at: datetime
-    work: uuid.UUID
+    work_id: uuid.UUID
 
 
 class ReadingListItemDetailResponse(BaseModel):

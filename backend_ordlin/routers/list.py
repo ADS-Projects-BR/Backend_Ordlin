@@ -185,7 +185,7 @@ async def delete_list(
 @app.post(
     '/{list_id}/items',
     status_code=HTTPStatus.CREATED,
-    response_model=ReadingListResponse,
+    response_model=ReadingListItemResponse,
 )
 async def add_work(
     session: Session,

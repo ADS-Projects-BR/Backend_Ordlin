@@ -5,10 +5,16 @@ import pytest
 
 from backend_ordlin.core.models import FeaturedWork, Work, WorkGenre
 from backend_ordlin.schemas.FavoriteSchema import TopWorkPublic
+from tests.test_works import WorkFactory
 
 
 @pytest.mark.asyncio
-async def test_list_top_work(client, session, token, user, work):
+async def test_list_top_work(client, session, token, user):
+    work = WorkFactory()
+    session.add(work)
+    await session.commit()
+    await session.refresh(work)
+
     featured = FeaturedWork(
         user_id=user.id,
         work_id=work.id,
@@ -32,7 +38,12 @@ async def test_list_top_work(client, session, token, user, work):
 
 
 @pytest.mark.asyncio
-async def test_update_top_work(client, token, work):
+async def test_update_top_work(client, session, token):
+    work = WorkFactory()
+    session.add(work)
+    await session.commit()
+    await session.refresh(work)
+
     expected_position = 2
     response = await client.put(
         '/api/v1/users/TopWork/',
@@ -55,7 +66,12 @@ async def test_update_top_work(client, token, work):
 
 
 @pytest.mark.asyncio
-async def test_update_top_work_repeated_work(client, token, work):
+async def test_update_top_work_repeated_work(client, session, token):
+    work = WorkFactory()
+    session.add(work)
+    await session.commit()
+    await session.refresh(work)
+
     response = await client.put(
         '/api/v1/users/TopWork/',
         headers={'Authorization': f'Bearer {token}'},
@@ -72,7 +88,12 @@ async def test_update_top_work_repeated_work(client, token, work):
 
 
 @pytest.mark.asyncio
-async def test_update_top_work_repeated_position(client, session, token, work):
+async def test_update_top_work_repeated_position(client, session, token):
+    work = WorkFactory()
+    session.add(work)
+    await session.commit()
+    await session.refresh(work)
+
     second_work = Work(
         title='Segunda Obra',
         work_type='manga',

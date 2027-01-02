@@ -5,6 +5,7 @@ import pytest
 
 from backend_ordlin.core.models import LibraryStatus, UserLibrary
 from backend_ordlin.schemas.LibrarySchema import LibraryPublic
+from tests.test_works import WorkFactory
 
 
 @pytest.mark.asyncio
@@ -19,7 +20,12 @@ async def test_list_library_empty(client, token):
 
 
 @pytest.mark.asyncio
-async def test_list_library(client, session, token, user, work):
+async def test_list_library(client, session, token, user):
+    work = WorkFactory()
+    session.add(work)
+    await session.commit()
+    await session.refresh(work)
+
     library_entry = UserLibrary(
         user_id=user.id,
         work_id=work.id,
@@ -42,7 +48,12 @@ async def test_list_library(client, session, token, user, work):
 
 
 @pytest.mark.asyncio
-async def test_create_user_library(client, token, user, work):
+async def test_create_user_library(client, session, token, user):
+    work = WorkFactory()
+    session.add(work)
+    await session.commit()
+    await session.refresh(work)
+
     response = await client.post(
         '/api/v1/Userlibrary/create/',
         headers={'Authorization': f'Bearer {token}'},
@@ -74,7 +85,12 @@ async def test_create_user_library_not_found(client, token):
 
 
 @pytest.mark.asyncio
-async def test_delete_user_library(client, session, token, user, work):
+async def test_delete_user_library(client, session, token, user):
+    work = WorkFactory()
+    session.add(work)
+    await session.commit()
+    await session.refresh(work)
+
     library_entry = UserLibrary(
         user_id=user.id,
         work_id=work.id,
@@ -101,7 +117,12 @@ async def test_delete_library_not_found(client, token):
 
 
 @pytest.mark.asyncio
-async def test_update_user_library(client, session, token, user, work):
+async def test_update_user_library(client, session, token, user):
+    work = WorkFactory()
+    session.add(work)
+    await session.commit()
+    await session.refresh(work)
+
     library_entry = UserLibrary(
         user_id=user.id,
         work_id=work.id,
