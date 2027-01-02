@@ -28,6 +28,7 @@ async def list_works(
     work_type: Literal['manga', 'manhwa', 'manhua', 'book'] | None = None,
     genre: WorkGenre | None = None,
     status: Literal['In progress', 'Completed', 'On hiatus'] | None = None,
+    sort: Literal['popular', 'rating', 'az'] = 'popular',
     work_pagination: Annotated[WorkLimit, Query()] = WorkLimit,
 ):
     statement = select(Work)
@@ -50,6 +51,13 @@ async def list_works(
     if status is not None:
         statement = statement.where(Work.publication_status == status)
 
+    if sort == 'az':
+        statement = statement.order_by(Work.title.asc())
+    elif sort == 'rating':
+        statement = statement.order_by(Work.average_rating.desc().nullslast())
+    else:
+        statement = statement.order_by(Work.total_reviews.desc().nullslast())
+
     # Calcula quantas obras pular a cada página
     # Ex: na página 3 vai pular 24 obras e começar na 25
     offset = (work_pagination.page - 1) * work_pagination.limit
@@ -59,7 +67,7 @@ async def list_works(
     statement = statement.offset(offset).limit(work_pagination.limit)
     # resultado: Filtra tudo especificado em Obra
     # explorar_obras: Guarda todas as tabelas que atendem aos filtros
-    result = await session.scalars(select(statement))
+    result = await session.scalars(statement)
     filtered_works = result.all()
 
     # Retorna uma lista usando obras dentro do schema WorkListResponse

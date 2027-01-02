@@ -10,6 +10,7 @@ from backend_ordlin.schemas.ReviewSchema import (
     ListReviewResponse,
     ReviewResponse,
 )
+from tests.test_works import WorkFactory
 
 
 class ReviewFactory(factory.Factory):
@@ -27,7 +28,12 @@ class ReviewFactory(factory.Factory):
 
 
 @pytest.mark.asyncio
-async def test_read_work_reviews(client, session, user, work):
+async def test_read_work_reviews(client, session, user):
+    work = WorkFactory()
+    session.add(work)
+    await session.commit()
+    await session.refresh(work)
+
     review = ReviewFactory(
         user_id=user.id,
         work_id=work.id,
@@ -47,7 +53,12 @@ async def test_read_work_reviews(client, session, user, work):
 
 
 @pytest.mark.asyncio
-async def test_user_reviews(client, session, user, work):
+async def test_user_reviews(client, session, user):
+    work = WorkFactory()
+    session.add(work)
+    await session.commit()
+    await session.refresh(work)
+
     review = ReviewFactory(
         user_id=user.id,
         work_id=work.id,
@@ -75,7 +86,12 @@ async def test_user_reviews_not_found(client):
 
 
 @pytest.mark.asyncio
-async def test_create_review(client, token, user, work):
+async def test_create_review(client, session, token, user):
+    work = WorkFactory()
+    session.add(work)
+    await session.commit()
+    await session.refresh(work)
+
     response = await client.post(
         f'/api/v1/reviews/{work.id}',
         headers={'Authorization': f'Bearer {token}'},
@@ -98,7 +114,12 @@ async def test_create_review(client, token, user, work):
 
 
 @pytest.mark.asyncio
-async def test_create_review_forbidden(client, token, work):
+async def test_create_review_forbidden(client, session, token):
+    work = WorkFactory()
+    session.add(work)
+    await session.commit()
+    await session.refresh(work)
+
     other_user_id = uuid.uuid4()
 
     response = await client.post(
@@ -126,7 +147,12 @@ async def test_work_not_found_for_review(client, token, user):
 
 
 @pytest.mark.asyncio
-async def test_update_review(client, session, token, user, work):
+async def test_update_review(client, session, token, user):
+    work = WorkFactory()
+    session.add(work)
+    await session.commit()
+    await session.refresh(work)
+
     expected_rating = 4
     review = ReviewFactory(
         user_id=user.id,
@@ -154,7 +180,12 @@ async def test_update_review(client, session, token, user, work):
 
 
 @pytest.mark.asyncio
-async def test_update_review_forbidden(client, session, token, user, work):
+async def test_update_review_forbidden(client, session, token, user):
+    work = WorkFactory()
+    session.add(work)
+    await session.commit()
+    await session.refresh(work)
+
     review = ReviewFactory(
         user_id=user.id,
         work_id=work.id,
@@ -191,7 +222,12 @@ async def test_update_review_not_found(client, token, user):
 
 
 @pytest.mark.asyncio
-async def test_delete_review(client, session, token, user, work):
+async def test_delete_review(client, session, token, user):
+    work = WorkFactory()
+    session.add(work)
+    await session.commit()
+    await session.refresh(work)
+
     review = ReviewFactory(
         user_id=user.id,
         work_id=work.id,
@@ -209,7 +245,12 @@ async def test_delete_review(client, session, token, user, work):
 
 
 @pytest.mark.asyncio
-async def test_delete_review_forbidden(client, session, token, user, work):
+async def test_delete_review_forbidden(client, session, token, user):
+    work = WorkFactory()
+    session.add(work)
+    await session.commit()
+    await session.refresh(work)
+
     review = ReviewFactory(
         user_id=user.id,
         work_id=work.id,
